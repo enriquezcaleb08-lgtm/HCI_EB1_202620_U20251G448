@@ -268,6 +268,13 @@ body {
   font-size: 0.86rem;
 }
 
+.btn-large {
+  padding: 0.9rem 1.45rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+}
+
 .btn-block {
   width: 100%;
 }
@@ -373,6 +380,12 @@ body {
   border: 1.5px solid #CBD5E1;
   border-radius: var(--radius-sm);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control-large {
+  padding: 0.95rem 1.15rem;
+  font-size: 1.12rem;
+  border-width: 2px;
 }
 
 .form-control:focus {
@@ -714,6 +727,26 @@ body {
   margin-bottom: 1.5rem;
 }
 
+.loans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 1.25rem;
+}
+
+.loan-card {
+  border-top: 4px solid var(--color-blue-primary);
+}
+
+.loan-due {
+  background-color: var(--color-blue-soft);
+  color: var(--color-blue-dark);
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.94rem;
+  font-weight: 600;
+  margin: 0.85rem 0 1rem;
+}
+
 .history-card {
   background-color: var(--color-white);
   border: 1px solid var(--color-border);
@@ -746,6 +779,226 @@ body {
 }
 
 /* ==========================================================================
+   INTERFAZ MOVILIDAD ACCESIBLE Y ADULTOS MAYORES (MOVILIDAD.HTML)
+   ========================================================================== */
+body.accessible-portal {
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+.a11y-toolbar {
+  background-color: var(--color-blue-soft);
+  border-bottom: 2px solid var(--color-blue-primary);
+  padding: 1rem 0;
+}
+
+.a11y-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.a11y-label {
+  color: var(--color-blue-dark);
+  font-size: 1.05rem;
+}
+
+.a11y-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.font-indicator {
+  background-color: var(--color-white);
+  border: 2px solid var(--color-blue-primary);
+  color: var(--color-blue-dark);
+  font-weight: 700;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--radius-sm);
+  min-width: 72px;
+  text-align: center;
+}
+
+.accessible-search-panel {
+  padding: 1.65rem;
+  border: 2px solid var(--color-blue-primary);
+}
+
+.accessible-input-label {
+  display: block;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--color-blue-dark);
+  margin-bottom: 0.75rem;
+}
+
+.accessible-search-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.voice-status-box {
+  margin-top: 1rem;
+  padding: 1rem 1.2rem;
+  background-color: var(--color-blue-soft);
+  border-left: 5px solid var(--color-blue-primary);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  color: var(--color-blue-dark);
+}
+
+.accessible-ai-box {
+  margin-top: 1.15rem;
+  padding: 1.35rem;
+  background-color: var(--color-white);
+  border: 2.5px solid var(--color-blue-primary);
+  border-radius: var(--radius-md);
+}
+
+.accessible-results-info {
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: var(--color-blue-dark);
+}
+
+.accessible-grid {
+  grid-template-columns: repeat(auto-fill, minmax(325px, 1fr));
+  gap: 1.5rem;
+}
+
+.accessible-portal .card {
+  border-width: 2px;
+  padding: 1.55rem;
+}
+
+.accessible-portal .tag-category,
+.accessible-portal .status-badge {
+  font-size: 0.9rem;
+  padding: 0.35rem 0.8rem;
+}
+
+.accessible-feature-list {
+  list-style: none;
+  margin: 0.75rem 0 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.98rem;
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.step-card {
+  border-top: 6px solid var(--color-blue-primary);
+}
+
+.step-number {
+  display: inline-block;
+  background-color: var(--color-yellow-accent);
+  color: var(--color-yellow-text);
+  font-weight: 800;
+  font-size: 1.05rem;
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+  margin-bottom: 0.85rem;
+  width: fit-content;
+}
+
+.accessible-list {
+  margin-top: 0.75rem;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* ==========================================================================
+   MODO ALTO CONTRASTE (MOVILIDAD.HTML)
+   ========================================================================== */
+body.high-contrast {
+  background-color: #FFFFFF;
+  color: #000000;
+}
+
+body.high-contrast .site-header,
+body.high-contrast .hero-section,
+body.high-contrast .site-footer {
+  background: #001B44;
+  color: #FFFFFF;
+  border-bottom: 3px solid #FACC15;
+}
+
+body.high-contrast .section-block,
+body.high-contrast .section-alt,
+body.high-contrast .a11y-toolbar,
+body.high-contrast .search-panel,
+body.high-contrast .card,
+body.high-contrast .empty-state,
+body.high-contrast .accessible-ai-box {
+  background-color: #FFFFFF;
+  color: #000000;
+  border: 3px solid #001B44;
+}
+
+body.high-contrast .section-header h2,
+body.high-contrast .card h3,
+body.high-contrast .section-header p,
+body.high-contrast .text-muted,
+body.high-contrast .a11y-label,
+body.high-contrast .accessible-input-label,
+body.high-contrast .accessible-results-info {
+  color: #000000;
+}
+
+body.high-contrast .form-control {
+  background-color: #FFFFFF;
+  color: #000000;
+  border: 3px solid #000000;
+}
+
+body.high-contrast .btn-accent {
+  background-color: #FACC15;
+  color: #000000;
+  border: 3px solid #000000;
+}
+
+body.high-contrast .btn-secondary {
+  background-color: #001B44;
+  color: #FFFFFF;
+  border: 3px solid #000000;
+}
+
+body.high-contrast .status-low {
+  background-color: #FFFFFF;
+  color: #004D1A;
+  border: 2px solid #004D1A;
+}
+
+body.high-contrast .status-medium,
+body.high-contrast .status-high {
+  background-color: #FFFFFF;
+  color: #8A0000;
+  border: 2px solid #8A0000;
+}
+
+body.high-contrast .loan-due,
+body.high-contrast .voice-status-box {
+  background-color: #FFFBEB;
+  color: #000000;
+  border: 2px solid #000000;
+}
+
+/* ==========================================================================
    NOTIFICACIÓN TOAST
    ========================================================================== */
 .toast {
@@ -761,6 +1014,13 @@ body {
   font-weight: 500;
   max-width: 390px;
   z-index: 200;
+}
+
+.toast-large {
+  font-size: 1.15rem;
+  max-width: 460px;
+  padding: 1.25rem 1.5rem;
+  border: 2px solid var(--color-yellow-accent);
 }
 
 /* ==========================================================================
@@ -827,7 +1087,8 @@ body {
   .two-column-layout,
   .form-row,
   .form-row-three,
-  .search-input-group {
+  .search-input-group,
+  .accessible-search-row {
     grid-template-columns: 1fr;
   }
 
