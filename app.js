@@ -10,12 +10,12 @@ document.addEventListener("DOMContentLoaded", () => {
     initStudentEcoPortal();
   }
 
-  // 2. Interfaz de Docentes Universitarios (DOCENTES.HTML)
+  // 2. Interfaz de Docentes Universitarios (docentes.html)
   if (document.getElementById("facultyEcoPortal")) {
     initFacultyEcoPortal();
   }
 
-  // 3. Interfaz de Personas Adultas o con Movilidad Reducida (MOVILIDAD.HTML)
+  // 3. Interfaz de Personas Adultas o con Movilidad Reducida (movilidad.html)
   if (document.getElementById("accessibleEcoPortal")) {
     initAccessibleEcoPortal();
   }
@@ -319,7 +319,6 @@ function initStudentEcoPortal() {
       return;
     }
 
-    // Prevención de viajes duplicados idénticos
     const isDuplicate = studentTrips.some(
       (t) =>
         t.origin.toLowerCase() === origin.toLowerCase() &&
@@ -845,7 +844,7 @@ function initStudentEcoPortal() {
 }
 
 /* ==========================================================================
-   4. INTERFAZ DOCENTES UNIVERSITARIOS (DOCENTES.HTML)
+   4. INTERFAZ DOCENTES UNIVERSITARIOS (docentes.html)
    ========================================================================== */
 function initFacultyEcoPortal() {
   let facultyRoutes = [
@@ -980,7 +979,6 @@ function initFacultyEcoPortal() {
       return;
     }
 
-    // Prevención de rutas docentes duplicadas
     const isDuplicate = facultyRoutes.some(
       (r) =>
         r.origin.toLowerCase() === origin.toLowerCase() &&
@@ -1416,7 +1414,7 @@ function initFacultyEcoPortal() {
 }
 
 /* ==========================================================================
-   5. INTERFAZ PERSONAS ADULTAS O CON MOVILIDAD REDUCIDA (MOVILIDAD.HTML)
+   5. INTERFAZ PERSONAS ADULTAS O CON MOVILIDAD REDUCIDA (movilidad.html)
    ========================================================================== */
 function initAccessibleEcoPortal() {
   const accessibleFleet = [
