@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoHuella | Movilidad Universitaria para Estudiantes</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Menú de navegación compartido entre las tres interfaces -->
+  <header class="site-header">
+    <div class="container header-container">
+      <a href="index.html" class="brand" aria-label="Inicio EcoHuella">
+        <span class="brand-icon" aria-hidden="true">🌱</span>
+        <span class="brand-text">Eco<strong>Huella</strong></span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menú de navegación">
+        ☰
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Navegación de perfiles">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link active" aria-current="page">Estudiantes</a></li>
+          <li><a href="DOCENTES.HTML" class="nav-link">Docentes</a></li>
+          <li><a href="MOVILIDAD.HTML" class="nav-link">Movilidad Accesible</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="studentEcoPortal">
+    <!-- Pantalla de bienvenida -->
+    <section class="hero-section">
+      <div class="container hero-content">
+        <span class="badge-role">Portal de Estudiantes Universitarios</span>
+        <h1>Mide y reduce la huella de carbono de tus viajes al campus</h1>
+        <p>Compara el impacto ambiental de cada transporte, calcula las emisiones de tus trayectos diarios y recibe sugerencias inteligentes para moverte de forma más limpia y económica.</p>
+        <div class="hero-actions">
+          <a href="#calculadora-trayectos" class="btn btn-accent">Calcular y Registrar Viaje</a>
+          <a href="#comparador-vehiculos" class="btn btn-outline-light">Comparar Vehículos</a>
+          <a href="#movilidad-compartida" class="btn btn-outline-light">Bus y Carpooling</a>
+          <a href="#historial-viajes" class="btn btn-outline-light">Mis Viajes y Reservas</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notificación dinámica de estado del sistema -->
+    <div id="toastNotification" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Sección 1: Buscador y Calculadora de Trayectos + Recomendación IA -->
+    <section id="calculadora-trayectos" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <h2>Calculadora y Registro de Trayectos al Campus</h2>
+          <p>Selecciona un punto de partida frecuente o ingresa la distancia en kilómetros para conocer tu emisión de CO₂.</p>
+        </div>
+
+        <div class="two-column-layout">
+          <!-- Formulario sencillo de cálculo y registro -->
+          <form id="tripCalculatorForm" class="card form-card">
+            <h3>Datos de tu Traslado</h3>
+
+            <div class="form-group">
+              <label for="originPreset">Punto de partida habitual (autocompleta distancia)</label>
+              <select id="originPreset" class="form-control">
+                <option value="">-- Selecciona un punto o escribe una distancia --</option>
+                <option value="Residencias Universitarias Norte|2.5">Residencias Universitarias Norte (2.5 km)</option>
+                <option value="Estación Central de Metro|6.0">Estación Central de Metro (6.0 km)</option>
+                <option value="Distrito Miraflores / Sur|11.5">Distrito Miraflores / Sur (11.5 km)</option>
+                <option value="Terminal Terrestre Este|15.0">Terminal Terrestre Este (15.0 km)</option>
+                <option value="Zona Residencial Oeste|8.2">Zona Residencial Oeste (8.2 km)</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tripOriginInput">Origen del trayecto</label>
+                <input type="text" id="tripOriginInput" class="form-control" placeholder="Ej. Estación Central" required>
+              </div>
+
+              <div class="form-group">
+                <label for="tripDistanceInput">Distancia al campus (km)</label>
+                <input type="number" id="tripDistanceInput" class="form-control" min="0.2" max="150" step="0.1" placeholder="Ej. 6.5" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="tripVehicleSelect">Medio de transporte utilizado</label>
+              <select id="tripVehicleSelect" class="form-control" required>
+                <option value="">-- Elige un vehículo --</option>
+                <option value="gasolina">Auto a gasolina (192 g CO₂/km · Alta emisión)</option>
+                <option value="diesel">Auto diésel (171 g CO₂/km · Alta emisión)</option>
+                <option value="hibrido">Auto híbrido (105 g CO₂/km · Emisión media)</option>
+                <option value="electrico">Auto eléctrico (45 g CO₂/km · Baja emisión)</option>
+                <option value="publico">Transporte público urbano (68 g CO₂/km · Emisión baja)</option>
+                <option value="bus_campus">Bus universitario (35 g CO₂/km · Muy baja emisión)</option>
+                <option value="bicicleta">Bicicleta (0 g CO₂/km · Cero emisiones)</option>
+                <option value="caminata">Caminata (0 g CO₂/km · Cero emisiones)</option>
+              </select>
+            </div>
+
+            <!-- Vista previa instantánea del cálculo -->
+            <div id="liveCalculationBox" class="calc-preview" aria-live="polite">
+              <span>Completa la distancia y el vehículo para ver la emisión estimada antes de registrar.</span>
+            </div>
+
+            <button type="submit" class="btn btn-accent btn-block">Registrar Viaje y Calcular Huella</button>
+          </form>
+
+          <!-- Panel de Recomendaciones de Movilidad Sostenible por IA -->
+          <div class="card ai-panel" id="aiRecommendationCard">
+            <div class="ai-header">
+              <span class="ai-badge">✨ Asistente IA EcoHuella</span>
+              <h3>Recomendación de Movilidad Sostenible</h3>
+            </div>
+
+            <div id="aiRecommendationBody">
+              <p class="text-muted">
+                Registra un trayecto al campus en el formulario de la izquierda. Si utilizas un vehículo de alta o media emisión, nuestra IA calculará automáticamente alternativas más limpias, el ahorro de CO₂ y te permitirá decidir si deseas cambiar tu viaje.
+              </p>
+              <div class="ai-tip-box">
+                <strong>Dato rápido del campus:</strong> Cambiar 10 km diarios de auto a gasolina por bus universitario o bicicleta reduce más de <strong>35 kg de CO₂ al mes</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección 2: Buscador, Filtros y Comparador de Vehículos -->
+    <section id="comparador-vehiculos" class="section-block section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>Comparador de Vehículos y Emisiones de CO₂</h2>
+          <p>Filtra por categoría o busca un vehículo para identificar cuáles contaminan más y cuáles menos en tu ruta.</p>
+        </div>
+
+        <div class="search-panel">
+          <div class="search-input-group">
+            <label for="vehicleSearchInput" class="sr-only">Buscar vehículo o combustible</label>
+            <input 
+              type="search" 
+              id="vehicleSearchInput" 
+              class="form-control" 
+              placeholder="Buscar por tipo de vehículo (ej. bicicleta, bus, gasolina, eléctrico)..."
+              autocomplete="off"
+            >
+            <div class="sort-control-group">
+              <label for="compareDistanceInput" class="sr-only">Distancia de referencia (km)</label>
+              <input 
+                type="number" 
+                id="compareDistanceInput" 
+                class="form-control" 
+                value="10" 
+                min="1" 
+                max="100" 
+                step="0.5"
+                title="Distancia de comparación en kilómetros"
+              >
+              <span class="unit-tag">km de ruta</span>
+            </div>
+            <button type="button" id="clearVehicleFilterBtn" class="btn btn-secondary">Restablecer</button>
+          </div>
+
+          <div class="filter-bar" role="group" aria-label="Filtrar por categoría de transporte">
+            <button type="button" class="filter-btn active" data-category="Todos">Todos</button>
+            <button type="button" class="filter-btn" data-category="Cero emisiones">Cero emisiones</button>
+            <button type="button" class="filter-btn" data-category="Transporte público">Transporte público</button>
+            <button type="button" class="filter-btn" data-category="Vehículos particulares">Vehículos particulares</button>
+          </div>
+        </div>
+
+        <p id="vehicleResultsCount" class="results-info">Comparando 8 medios de transporte ordenados de menor a mayor emisión</p>
+        <div id="vehicleComparatorGrid" class="catalog-grid">
+          <!-- Renderizado dinámicamente desde app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección 3: Bus Universitario y Carpooling Estudiantil -->
+    <section id="movilidad-compartida" class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <h2>Transporte Sostenible Compartido</h2>
+          <p>Reserva tu asiento en el bus institucional del campus o únete al auto compartido de otros estudiantes.</p>
+        </div>
+
+        <div class="two-column-layout">
+          <!-- Columna A: Reserva de Cupo en Bus del Campus -->
+          <div class="card">
+            <h3>🚌 Bus Universitario Gratuito</h3>
+            <p class="text-muted">Rutas troncales hacia el campus con 82% menos emisiones por pasajero.</p>
+            <div id="campusBusList" class="shared-list">
+              <!-- Renderizado dinámicamente desde app.js -->
+            </div>
+          </div>
+
+          <!-- Columna B: Carpooling Universitario -->
+          <div class="card">
+            <h3>🚗 Carpooling Universitario (Viaje Compartido)</h3>
+            <p class="text-muted">Comparte ruta con compañeros de tu facultad y divide la huella de carbono.</p>
+            <div id="carpoolList" class="shared-list">
+              <!-- Renderizado dinámicamente desde app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección 4: Historial de Viajes, Edición y Reservas Activas -->
+    <section id="historial-viajes" class="section-block section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>Mi Historial de Viajes y Reservas Activas</h2>
+          <p>Consulta tus registros, edita distancias o vehículos si cometiste un error, y cancela reservas cuando lo necesites.</p>
+        </div>
+
+        <!-- Resumen de impacto acumulado -->
+        <div class="summary-strip" id="studentSummaryStrip">
+          <div class="summary-item">
+            <span class="summary-label">Viajes registrados</span>
+            <strong id="totalTripsCount">0</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Distancia acumulada</span>
+            <strong id="totalDistanceCount">0.0 km</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Huella total emitida</span>
+            <strong id="totalCo2Count">0.00 kg CO₂</strong>
+          </div>
+          <div class="summary-item summary-highlight">
+            <span class="summary-label">CO₂ ahorrado con alternativas</span>
+            <strong id="totalSavedCo2Count">0.00 kg CO₂</strong>
+          </div>
+        </div>
+
+        <!-- Formulario inline para editar un viaje existente (oculto hasta que se pulse Editar) -->
+        <form id="editTripForm" class="card edit-panel" hidden>
+          <h3>Modificar Viaje Registrado</h3>
+          <input type="hidden" id="editTripId">
+          <div class="form-row-three">
+            <div class="form-group">
+              <label for="editTripOrigin">Origen</label>
+              <input type="text" id="editTripOrigin" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="editTripDistance">Nueva distancia (km)</label>
+              <input type="number" id="editTripDistance" class="form-control" min="0.2" max="150" step="0.1" required>
+            </div>
+            <div class="form-group">
+              <label for="editTripVehicle">Nuevo vehículo</label>
+              <select id="editTripVehicle" class="form-control" required>
+                <option value="gasolina">Auto a gasolina</option>
+                <option value="diesel">Auto diésel</option>
+                <option value="hibrido">Auto híbrido</option>
+                <option value="electrico">Auto eléctrico</option>
+                <option value="publico">Transporte público urbano</option>
+                <option value="bus_campus">Bus universitario</option>
+                <option value="bicicleta">Bicicleta</option>
+                <option value="caminata">Caminata</option>
+              </select>
+            </div>
+          </div>
+          <div class="action-group">
+            <button type="submit" class="btn btn-accent">Guardar Cambios</button>
+            <button type="button" id="cancelEditTripBtn" class="btn btn-secondary">Cancelar Edición</button>
+          </div>
+        </form>
+
+        <div class="two-column-layout">
+          <!-- Lista de viajes registrados -->
+          <div>
+            <h3 class="subsection-title">Viajes Registrados</h3>
+            <div id="tripHistoryList" class="stack-list">
+              <!-- Renderizado dinámicamente desde app.js -->
+            </div>
+          </div>
+
+          <!-- Lista de reservas de bus y carpooling -->
+          <div>
+            <h3 class="subsection-title">Mis Cupos Reservados (Bus y Carpooling)</h3>
+            <div id="activeBookingsList" class="stack-list">
+              <!-- Renderizado dinámicamente desde app.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p><strong>EcoHuella</strong> — Plataforma Universitaria de Movilidad Sostenible</p>
+      <p class="footer-sub">Comprometidos con un campus neutro en carbono · Uso gratuito para toda la comunidad universitaria.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
