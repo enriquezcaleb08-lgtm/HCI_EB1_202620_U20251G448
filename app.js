@@ -1,15 +1,115 @@
 /**
  * EcoHuella - Lógica de Interfaz
- * Arquitectura modular preparada para integrar Estudiantes, Docentes y Movilidad Accesible.
+ * Arquitectura modular: ejecuta cada módulo según la página abierta sin interferir con las demás.
  */
 document.addEventListener("DOMContentLoaded", () => {
   initSharedNavigation();
 
-  // 1. Interfaz de Estudiantes Universitarios
+  // 1. Interfaz de Estudiantes Universitarios (index.html)
   if (document.getElementById("studentEcoPortal")) {
     initStudentEcoPortal();
   }
+
+  // 2. Interfaz de Docentes Universitarios (DOCENTES.HTML)
+  if (document.getElementById("facultyEcoPortal")) {
+    initFacultyEcoPortal();
+  }
 });
+
+/* ==========================================================================
+   DATOS COMPARTIDOS DE VEHÍCULOS Y EMISIONES (g CO₂ / km)
+   ========================================================================== */
+const ECO_VEHICLES = [
+  {
+    id: "bicicleta",
+    name: "Bicicleta",
+    category: "Cero emisiones",
+    gramsPerKm: 0,
+    impactLevel: "Contamina menos",
+    impactClass: "status-low",
+    barClass: "fill-low",
+    costTag: "Costo $0 · Ideal hasta 10 km"
+  },
+  {
+    id: "caminata",
+    name: "Caminata",
+    category: "Cero emisiones",
+    gramsPerKm: 0,
+    impactLevel: "Contamina menos",
+    impactClass: "status-low",
+    barClass: "fill-low",
+    costTag: "Costo $0 · Ideal hasta 4 km"
+  },
+  {
+    id: "bus_campus",
+    name: "Bus institucional / universitario",
+    category: "Transporte público",
+    gramsPerKm: 35,
+    impactLevel: "Contamina menos",
+    impactClass: "status-low",
+    barClass: "fill-low",
+    costTag: "Ruta institucional de baja emisión"
+  },
+  {
+    id: "electrico",
+    name: "Auto eléctrico",
+    category: "Vehículos particulares",
+    gramsPerKm: 45,
+    impactLevel: "Emisión baja",
+    impactClass: "status-low",
+    barClass: "fill-low",
+    costTag: "Bajo costo energético por km"
+  },
+  {
+    id: "publico",
+    name: "Transporte público urbano",
+    category: "Transporte público",
+    gramsPerKm: 68,
+    impactLevel: "Emisión baja",
+    impactClass: "status-low",
+    barClass: "fill-low",
+    costTag: "Tarifa urbana integrada"
+  },
+  {
+    id: "hibrido",
+    name: "Auto híbrido",
+    category: "Vehículos particulares",
+    gramsPerKm: 105,
+    impactLevel: "Emisión media",
+    impactClass: "status-medium",
+    barClass: "fill-medium",
+    costTag: "Consumo moderado de combustible"
+  },
+  {
+    id: "diesel",
+    name: "Auto diésel",
+    category: "Vehículos particulares",
+    gramsPerKm: 171,
+    impactLevel: "Contamina más",
+    impactClass: "status-high",
+    barClass: "fill-high",
+    costTag: "Alto impacto ambiental"
+  },
+  {
+    id: "gasolina",
+    name: "Auto a gasolina",
+    category: "Vehículos particulares",
+    gramsPerKm: 192,
+    impactLevel: "Contamina más",
+    impactClass: "status-high",
+    barClass: "fill-high",
+    costTag: "Mayor emisión por pasajero"
+  }
+];
+
+function getEcoVehicle(id) {
+  return ECO_VEHICLES.find((v) => v.id === id) || ECO_VEHICLES[0];
+}
+
+function calcEmissionKg(distanceKm, vehicleId) {
+  const v = getEcoVehicle(vehicleId);
+  return Number(((distanceKm * v.gramsPerKm) / 1000).toFixed(2));
+}
 
 /* ==========================================================================
    1. NAVEGACIÓN COMPARTIDA (MENÚ MÓVIL)
@@ -45,94 +145,9 @@ function showToast(message) {
 }
 
 /* ==========================================================================
-   3. INTERFAZ ESTUDIANTES UNIVERSITARIOS (ECOHUELLA)
+   3. INTERFAZ ESTUDIANTES UNIVERSITARIOS (index.html)
    ========================================================================== */
 function initStudentEcoPortal() {
-  // Catálogo base de vehículos y factores de emisión (gramos de CO2 por km)
-  const vehiclesData = [
-    {
-      id: "bicicleta",
-      name: "Bicicleta",
-      category: "Cero emisiones",
-      gramsPerKm: 0,
-      impactLevel: "Contamina menos",
-      impactClass: "status-low",
-      barClass: "fill-low",
-      costTag: "Costo $0 · Ideal hasta 10 km"
-    },
-    {
-      id: "caminata",
-      name: "Caminata",
-      category: "Cero emisiones",
-      gramsPerKm: 0,
-      impactLevel: "Contamina menos",
-      impactClass: "status-low",
-      barClass: "fill-low",
-      costTag: "Costo $0 · Ideal hasta 4 km"
-    },
-    {
-      id: "bus_campus",
-      name: "Bus universitario",
-      category: "Transporte público",
-      gramsPerKm: 35,
-      impactLevel: "Contamina menos",
-      impactClass: "status-low",
-      barClass: "fill-low",
-      costTag: "Gratuito con carné universitario"
-    },
-    {
-      id: "electrico",
-      name: "Auto eléctrico",
-      category: "Vehículos particulares",
-      gramsPerKm: 45,
-      impactLevel: "Emisión baja",
-      impactClass: "status-low",
-      barClass: "fill-low",
-      costTag: "Bajo costo energético por km"
-    },
-    {
-      id: "publico",
-      name: "Transporte público urbano",
-      category: "Transporte público",
-      gramsPerKm: 68,
-      impactLevel: "Emisión baja",
-      impactClass: "status-low",
-      barClass: "fill-low",
-      costTag: "Tarifa estudiantil reducida"
-    },
-    {
-      id: "hibrido",
-      name: "Auto híbrido",
-      category: "Vehículos particulares",
-      gramsPerKm: 105,
-      impactLevel: "Emisión media",
-      impactClass: "status-medium",
-      barClass: "fill-medium",
-      costTag: "Consumo moderado de combustible"
-    },
-    {
-      id: "diesel",
-      name: "Auto diésel",
-      category: "Vehículos particulares",
-      gramsPerKm: 171,
-      impactLevel: "Contamina más",
-      impactClass: "status-high",
-      barClass: "fill-high",
-      costTag: "Alto impacto ambiental"
-    },
-    {
-      id: "gasolina",
-      name: "Auto a gasolina",
-      category: "Vehículos particulares",
-      gramsPerKm: 192,
-      impactLevel: "Contamina más",
-      impactClass: "status-high",
-      barClass: "fill-high",
-      costTag: "Mayor emisión por pasajero"
-    }
-  ];
-
-  // Rutas del Bus Universitario
   const campusBuses = [
     {
       id: "BUS-01",
@@ -157,7 +172,6 @@ function initStudentEcoPortal() {
     }
   ];
 
-  // Viajes compartidos (Carpooling Universitario)
   const carpoolOffers = [
     {
       id: "CAR-01",
@@ -185,7 +199,6 @@ function initStudentEcoPortal() {
     }
   ];
 
-  // Historial inicial de viajes del estudiante
   let studentTrips = [
     {
       id: "TR-101",
@@ -207,7 +220,6 @@ function initStudentEcoPortal() {
     }
   ];
 
-  // Reservas activas de bus y carpooling
   let activeBookings = [
     {
       id: "BK-01",
@@ -219,19 +231,16 @@ function initStudentEcoPortal() {
     }
   ];
 
-  // Estado de filtros y última recomendación IA
   let currentCategoryFilter = "Todos";
   let currentSearchFilter = "";
   let pendingAiSuggestion = null;
 
-  // Referencias al DOM
   const originPreset = document.getElementById("originPreset");
   const tripOriginInput = document.getElementById("tripOriginInput");
   const tripDistanceInput = document.getElementById("tripDistanceInput");
   const tripVehicleSelect = document.getElementById("tripVehicleSelect");
   const liveCalculationBox = document.getElementById("liveCalculationBox");
   const tripCalculatorForm = document.getElementById("tripCalculatorForm");
-
   const aiRecommendationBody = document.getElementById("aiRecommendationBody");
 
   const vehicleSearchInput = document.getElementById("vehicleSearchInput");
@@ -243,7 +252,6 @@ function initStudentEcoPortal() {
 
   const campusBusList = document.getElementById("campusBusList");
   const carpoolList = document.getElementById("carpoolList");
-
   const tripHistoryList = document.getElementById("tripHistoryList");
   const activeBookingsList = document.getElementById("activeBookingsList");
   const editTripForm = document.getElementById("editTripForm");
@@ -254,21 +262,6 @@ function initStudentEcoPortal() {
   const totalCo2Count = document.getElementById("totalCo2Count");
   const totalSavedCo2Count = document.getElementById("totalSavedCo2Count");
 
-  /* ------------------------------------------------------------------------
-     Utilidades de cálculo
-     ------------------------------------------------------------------------ */
-  function getVehicleById(id) {
-    return vehiclesData.find((v) => v.id === id) || vehiclesData[0];
-  }
-
-  function calculateCo2Kg(distanceKm, vehicleId) {
-    const vehicle = getVehicleById(vehicleId);
-    return Number(((distanceKm * vehicle.gramsPerKm) / 1000).toFixed(2));
-  }
-
-  /* ------------------------------------------------------------------------
-     1. Autocompletado de punto de partida y vista previa de cálculo
-     ------------------------------------------------------------------------ */
   function updateLivePreview() {
     const distance = parseFloat(tripDistanceInput.value);
     const vehicleId = tripVehicleSelect.value;
@@ -279,8 +272,8 @@ function initStudentEcoPortal() {
       return;
     }
 
-    const vehicle = getVehicleById(vehicleId);
-    const co2Kg = calculateCo2Kg(distance, vehicleId);
+    const vehicle = getEcoVehicle(vehicleId);
+    const co2Kg = calcEmissionKg(distance, vehicleId);
 
     liveCalculationBox.innerHTML = `
       <strong>Estimación inmediata:</strong> ${distance.toFixed(1)} km en <strong>${vehicle.name}</strong> 
@@ -299,9 +292,6 @@ function initStudentEcoPortal() {
   tripDistanceInput.addEventListener("input", updateLivePreview);
   tripVehicleSelect.addEventListener("change", updateLivePreview);
 
-  /* ------------------------------------------------------------------------
-     2. Registro de viaje y activación del Motor de Recomendaciones IA
-     ------------------------------------------------------------------------ */
   tripCalculatorForm.addEventListener("submit", (e) => {
     e.preventDefault();
 
@@ -311,9 +301,9 @@ function initStudentEcoPortal() {
 
     if (!origin || isNaN(distance) || distance <= 0 || !vehicleId) return;
 
-    const vehicle = getVehicleById(vehicleId);
-    const co2Kg = calculateCo2Kg(distance, vehicleId);
-    const baselineGasoline = calculateCo2Kg(distance, "gasolina");
+    const vehicle = getEcoVehicle(vehicleId);
+    const co2Kg = calcEmissionKg(distance, vehicleId);
+    const baselineGasoline = calcEmissionKg(distance, "gasolina");
     const initialSaved = vehicle.gramsPerKm < 192 ? Number((baselineGasoline - co2Kg).toFixed(2)) : 0;
 
     const newTrip = {
@@ -336,9 +326,8 @@ function initStudentEcoPortal() {
   });
 
   function generateAiRecommendation(trip) {
-    const currentVehicle = getVehicleById(trip.vehicleId);
+    const currentVehicle = getEcoVehicle(trip.vehicleId);
 
-    // Si ya eligió un transporte cero emisiones o bus universitario, felicitar y dar opción de ver alternativas
     if (currentVehicle.gramsPerKm <= 35) {
       pendingAiSuggestion = null;
       aiRecommendationBody.innerHTML = `
@@ -352,7 +341,6 @@ function initStudentEcoPortal() {
       return;
     }
 
-    // Selección inteligente según distancia
     let recommendedVehicleId = "bus_campus";
     let reasonText =
       "El Bus Universitario cubre las rutas troncales sin costo para estudiantes y reduce drásticamente las emisiones por pasajero.";
@@ -367,8 +355,8 @@ function initStudentEcoPortal() {
         "Para trayectos largos, el transporte público urbano o el bus universitario optimizan el consumo energético y reducen tu gasto diario.";
     }
 
-    const recommendedVehicle = getVehicleById(recommendedVehicleId);
-    const newCo2 = calculateCo2Kg(trip.distance, recommendedVehicleId);
+    const recommendedVehicle = getEcoVehicle(recommendedVehicleId);
+    const newCo2 = calcEmissionKg(trip.distance, recommendedVehicleId);
     const co2Savings = Number((trip.co2Kg - newCo2).toFixed(2));
 
     pendingAiSuggestion = {
@@ -412,19 +400,17 @@ function initStudentEcoPortal() {
     const trip = studentTrips.find((t) => t.id === pendingAiSuggestion.tripId);
     if (!trip) return;
 
-    // Aceptar sugerencia principal de la IA
     if (e.target.id === "acceptAiBtn") {
       applyVehicleChangeToTrip(trip, pendingAiSuggestion.recommendedVehicleId);
       pendingAiSuggestion = null;
       aiRecommendationBody.innerHTML = `
         <div class="ai-recommendation-box">
           <p><strong>✅ Recomendación aplicada a tu historial.</strong></p>
-          <p>Tu trayecto desde <strong>${trip.origin}</strong> ahora está registrado con <strong>${getVehicleById(trip.vehicleId).name}</strong> y sumaste <strong>${trip.savedKg.toFixed(2)} kg de CO₂ ahorrados</strong>.</p>
+          <p>Tu trayecto desde <strong>${trip.origin}</strong> ahora está registrado con <strong>${getEcoVehicle(trip.vehicleId).name}</strong> y sumaste <strong>${trip.savedKg.toFixed(2)} kg de CO₂ ahorrados</strong>.</p>
         </div>
       `;
     }
 
-    // Modificar eligiendo otra alternativa del selector
     if (e.target.id === "modifyAiBtn") {
       const customSelect = document.getElementById("aiCustomAltSelect");
       const chosenId = customSelect ? customSelect.value : pendingAiSuggestion.recommendedVehicleId;
@@ -433,12 +419,11 @@ function initStudentEcoPortal() {
       aiRecommendationBody.innerHTML = `
         <div class="ai-recommendation-box">
           <p><strong>✅ Alternativa personalizada aplicada.</strong></p>
-          <p>Actualizaste tu viaje a <strong>${getVehicleById(chosenId).name}</strong> manteniendo el control de tu traslado.</p>
+          <p>Actualizaste tu viaje a <strong>${getEcoVehicle(chosenId).name}</strong> manteniendo el control de tu traslado.</p>
         </div>
       `;
     }
 
-    // Rechazar sugerencia manteniendo decisión original
     if (e.target.id === "rejectAiBtn") {
       pendingAiSuggestion = null;
       aiRecommendationBody.innerHTML = `
@@ -450,7 +435,7 @@ function initStudentEcoPortal() {
 
   function applyVehicleChangeToTrip(trip, newVehicleId) {
     const oldCo2 = trip.co2Kg;
-    const newCo2 = calculateCo2Kg(trip.distance, newVehicleId);
+    const newCo2 = calcEmissionKg(trip.distance, newVehicleId);
     const diff = Math.max(0, Number((oldCo2 - newCo2).toFixed(2)));
 
     trip.vehicleId = newVehicleId;
@@ -459,17 +444,14 @@ function initStudentEcoPortal() {
     trip.aiAdapted = true;
 
     renderHistoryAndSummary();
-    showToast(`Viaje actualizado a ${getVehicleById(newVehicleId).name}. Ahorro registrado: ${diff.toFixed(2)} kg CO₂.`);
+    showToast(`Viaje actualizado a ${getEcoVehicle(newVehicleId).name}. Ahorro registrado: ${diff.toFixed(2)} kg CO₂.`);
   }
 
-  /* ------------------------------------------------------------------------
-     3. Comparador de Vehículos con Buscador y Filtros
-     ------------------------------------------------------------------------ */
   function renderVehicleComparator() {
     const query = currentSearchFilter.trim().toLowerCase();
     const refDistance = Math.max(0.5, parseFloat(compareDistanceInput.value) || 10);
 
-    const filtered = vehiclesData.filter((v) => {
+    const filtered = ECO_VEHICLES.filter((v) => {
       const matchesCat = currentCategoryFilter === "Todos" || v.category === currentCategoryFilter;
       const matchesText =
         v.name.toLowerCase().includes(query) ||
@@ -557,12 +539,9 @@ function initStudentEcoPortal() {
     }
     updateLivePreview();
     document.getElementById("calculadora-trayectos").scrollIntoView({ behavior: "smooth" });
-    showToast(`Vehículo "${getVehicleById(btn.dataset.id).name}" cargado en la calculadora.`);
+    showToast(`Vehículo "${getEcoVehicle(btn.dataset.id).name}" cargado en la calculadora.`);
   });
 
-  /* ------------------------------------------------------------------------
-     4. Bus Universitario y Carpooling Estudiantil
-     ------------------------------------------------------------------------ */
   function renderSharedMobility() {
     campusBusList.innerHTML = campusBuses
       .map((bus) => {
@@ -657,11 +636,7 @@ function initStudentEcoPortal() {
     }
   });
 
-  /* ------------------------------------------------------------------------
-     5. Historial de Viajes, Edición, Cancelación y Reservas Activas
-     ------------------------------------------------------------------------ */
   function renderHistoryAndSummary() {
-    // Calcular totales
     const totalTrips = studentTrips.length;
     const totalKm = studentTrips.reduce((sum, t) => sum + t.distance, 0);
     const totalCo2 = studentTrips.reduce((sum, t) => sum + t.co2Kg, 0);
@@ -684,7 +659,7 @@ function initStudentEcoPortal() {
 
     tripHistoryList.innerHTML = studentTrips
       .map((trip) => {
-        const vehicle = getVehicleById(trip.vehicleId);
+        const vehicle = getEcoVehicle(trip.vehicleId);
         return `
           <article class="history-card">
             <div class="history-card-top">
@@ -739,7 +714,6 @@ function initStudentEcoPortal() {
       .join("");
   }
 
-  // Eventos de Edición y Eliminación de Viajes
   tripHistoryList.addEventListener("click", (e) => {
     const editBtn = e.target.closest(".edit-trip-btn");
     const deleteBtn = e.target.closest(".delete-trip-btn");
@@ -780,9 +754,9 @@ function initStudentEcoPortal() {
     const trip = studentTrips.find((t) => t.id === id);
     if (!trip || !origin || isNaN(distance) || distance <= 0) return;
 
-    const newCo2 = calculateCo2Kg(distance, vehicleId);
-    const baselineGas = calculateCo2Kg(distance, "gasolina");
-    const vehicle = getVehicleById(vehicleId);
+    const newCo2 = calcEmissionKg(distance, vehicleId);
+    const baselineGas = calcEmissionKg(distance, "gasolina");
+    const vehicle = getEcoVehicle(vehicleId);
 
     trip.origin = origin;
     trip.distance = distance;
@@ -799,7 +773,6 @@ function initStudentEcoPortal() {
     editTripForm.hidden = true;
   });
 
-  // Cancelación de reservas de bus o carpooling (devuelve el cupo disponible)
   activeBookingsList.addEventListener("click", (e) => {
     const cancelBtn = e.target.closest(".cancel-booking-btn");
     if (!cancelBtn) return;
@@ -822,9 +795,583 @@ function initStudentEcoPortal() {
     }
   });
 
-  // Inicialización de vistas
   renderVehicleComparator();
   renderSharedMobility();
   renderHistoryAndSummary();
   renderActiveBookings();
+}
+
+/* ==========================================================================
+   4. INTERFAZ DOCENTES UNIVERSITARIOS (DOCENTES.HTML)
+   ========================================================================== */
+function initFacultyEcoPortal() {
+  // Rutas habituales registradas por el docente
+  let facultyRoutes = [
+    {
+      id: "FR-201",
+      vehicleAlias: "Sedán Particular",
+      vehicleId: "gasolina",
+      origin: "San Isidro → Facultad de Ingeniería",
+      schedule: "07:30 AM (Hora punta)",
+      dailyDistance: 22.0,
+      daysPerWeek: 4,
+      weeklySavedKg: 0,
+      aiOptimized: false
+    },
+    {
+      id: "FR-202",
+      vehicleAlias: "Transporte Institucional",
+      vehicleId: "bus_campus",
+      origin: "Estación Central → Pabellón de Posgrado",
+      schedule: "02:30 PM (Turno tarde)",
+      dailyDistance: 14.0,
+      daysPerWeek: 1,
+      weeklySavedKg: 2.2,
+      aiOptimized: false
+    }
+  ];
+
+  // Solicitudes entrantes de colegas para compartir vehículo
+  let incomingRequests = [
+    {
+      id: "REQ-01",
+      colleague: "Dra. Patricia Mendoza (Dpto. Ciencias)",
+      origin: "Óvalo Gutiérrez → Facultad de Ingeniería",
+      days: "Lun, Mié y Vie · 07:30 AM",
+      co2Reduction: "4.85 kg CO₂/semana",
+      status: "Pendiente"
+    },
+    {
+      id: "REQ-02",
+      colleague: "Mg. Roberto Salas (Dpto. Sistemas)",
+      origin: "Av. Javier Prado → Campus Central",
+      days: "Mar y Jue · 07:30 AM",
+      co2Reduction: "3.10 kg CO₂/semana",
+      status: "Pendiente"
+    }
+  ];
+
+  // Acuerdos o solicitudes propias de carpooling docente
+  let activeFacultyCarpools = [
+    {
+      id: "FC-01",
+      partner: "Dr. Javier Morales (Facultad de Economía)",
+      route: "Miraflores ↔ Campus Universitario",
+      schedule: "Viernes · 09:00 AM (Turno alternado)",
+      vehicle: "Auto híbrido compartido (2 docentes)"
+    }
+  ];
+
+  let activeAiPlan = null;
+
+  // Referencias DOM
+  const routeForm = document.getElementById("facultyRouteForm");
+  const vehicleAliasInput = document.getElementById("facultyVehicleAlias");
+  const vehicleTypeSelect = document.getElementById("facultyVehicleType");
+  const routeOriginInput = document.getElementById("facultyRouteOrigin");
+  const scheduleSlotSelect = document.getElementById("facultyScheduleSlot");
+  const distanceInput = document.getElementById("facultyDistance");
+  const daysPerWeekSelect = document.getElementById("facultyDaysPerWeek");
+  const livePreviewBox = document.getElementById("facultyLivePreview");
+
+  const aiBody = document.getElementById("facultyAiBody");
+
+  const compareSearchInput = document.getElementById("facultyCompareSearch");
+  const compareKmInput = document.getElementById("facultyCompareKm");
+  const resetTableBtn = document.getElementById("facultyResetTableBtn");
+  const comparisonTableBody = document.getElementById("facultyComparisonTableBody");
+
+  const routesCountEl = document.getElementById("facultyRoutesCount");
+  const weeklyKmEl = document.getElementById("facultyWeeklyKm");
+  const weeklyCo2El = document.getElementById("facultyWeeklyCo2");
+  const weeklySavedEl = document.getElementById("facultyWeeklySaved");
+
+  const historyGrid = document.getElementById("facultyHistoryGrid");
+  const editForm = document.getElementById("editFacultyRouteForm");
+  const cancelEditBtn = document.getElementById("cancelEditFacultyBtn");
+
+  const incomingList = document.getElementById("incomingCarpoolRequests");
+  const myCarpoolsList = document.getElementById("myFacultyCarpools");
+
+  function getWeeklyKm(route) {
+    return Number((route.dailyDistance * route.daysPerWeek).toFixed(1));
+  }
+
+  function getWeeklyCo2(route) {
+    return calcEmissionKg(getWeeklyKm(route), route.vehicleId);
+  }
+
+  /* ------------------------------------------------------------------------
+     1. Previsualización y registro de rutas habituales del docente
+     ------------------------------------------------------------------------ */
+  function updateFacultyPreview() {
+    const dist = parseFloat(distanceInput.value);
+    const days = parseInt(daysPerWeekSelect.value, 10);
+    const vId = vehicleTypeSelect.value;
+
+    if (!dist || dist <= 0 || !vId) {
+      livePreviewBox.innerHTML =
+        "<span>Ingresa distancia, días y vehículo para previsualizar tu emisión semanal de CO₂.</span>";
+      return;
+    }
+
+    const weeklyKm = dist * days;
+    const weeklyCo2 = calcEmissionKg(weeklyKm, vId);
+    const vehicle = getEcoVehicle(vId);
+
+    livePreviewBox.innerHTML = `
+      <strong>Impacto semanal estimado:</strong> ${weeklyKm.toFixed(1)} km/semana en <strong>${vehicle.name}</strong> 
+      = <strong>${weeklyCo2.toFixed(2)} kg CO₂/semana</strong> (${vehicle.impactLevel}).
+    `;
+  }
+
+  distanceInput.addEventListener("input", updateFacultyPreview);
+  daysPerWeekSelect.addEventListener("change", updateFacultyPreview);
+  vehicleTypeSelect.addEventListener("change", updateFacultyPreview);
+
+  routeForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const vehicleAlias = vehicleAliasInput.value.trim();
+    const vehicleId = vehicleTypeSelect.value;
+    const origin = routeOriginInput.value.trim();
+    const schedule = scheduleSlotSelect.value;
+    const dailyDistance = parseFloat(distanceInput.value);
+    const daysPerWeek = parseInt(daysPerWeekSelect.value, 10);
+
+    if (!vehicleAlias || !vehicleId || !origin || isNaN(dailyDistance) || dailyDistance <= 0) return;
+
+    const weeklyKm = dailyDistance * daysPerWeek;
+    const baselineGas = calcEmissionKg(weeklyKm, "gasolina");
+    const actualCo2 = calcEmissionKg(weeklyKm, vehicleId);
+    const saved = getEcoVehicle(vehicleId).gramsPerKm < 192 ? Math.max(0, Number((baselineGas - actualCo2).toFixed(2))) : 0;
+
+    const newRoute = {
+      id: `FR-${Date.now()}`,
+      vehicleAlias,
+      vehicleId,
+      origin,
+      schedule,
+      dailyDistance,
+      daysPerWeek,
+      weeklySavedKg: saved,
+      aiOptimized: false
+    };
+
+    facultyRoutes.unshift(newRoute);
+    renderFacultyHistory();
+    runFacultyAiAnalysis();
+
+    routeForm.reset();
+    daysPerWeekSelect.value = "3";
+    updateFacultyPreview();
+    showToast(`Ruta registrada: ${origin} (${actualCo2.toFixed(2)} kg CO₂/semana).`);
+  });
+
+  /* ------------------------------------------------------------------------
+     2. Análisis Comparativo y Sugerencias de Optimización por IA para Docentes
+     ------------------------------------------------------------------------ */
+  function runFacultyAiAnalysis() {
+    if (facultyRoutes.length === 0) {
+      activeAiPlan = null;
+      aiBody.innerHTML = `
+        <p class="text-muted">Registra al menos una ruta habitual en el formulario para que la IA evalúe tus emisiones semanales y te proponga un plan de optimización.</p>
+      `;
+      return;
+    }
+
+    // Identificar la ruta más contaminante
+    const sortedByCo2 = [...facultyRoutes].sort((a, b) => getWeeklyCo2(b) - getWeeklyCo2(a));
+    const highestRoute = sortedByCo2[0];
+    const currentCo2 = getWeeklyCo2(highestRoute);
+    const weeklyKm = getWeeklyKm(highestRoute);
+    const currentVehicle = getEcoVehicle(highestRoute.vehicleId);
+
+    if (currentVehicle.gramsPerKm <= 45) {
+      activeAiPlan = null;
+      aiBody.innerHTML = `
+        <div class="ai-recommendation-box">
+          <p><strong>✅ Tus traslados docentes ya operan con baja huella de carbono.</strong></p>
+          <p>Tu ruta principal (<strong>${highestRoute.origin}</strong>) utiliza <strong>${currentVehicle.name}</strong> generando apenas <strong>${currentCo2.toFixed(2)} kg CO₂/semana</strong>.</p>
+          <span class="ai-savings-pill">Eficiencia ambiental óptima en el campus</span>
+        </div>
+      `;
+      return;
+    }
+
+    // Construir propuesta concreta según frecuencia y horario
+    const suggestedVehicleId = highestRoute.schedule.includes("Hora punta") ? "bus_campus" : "hibrido";
+    const suggestedVehicle = getEcoVehicle(suggestedVehicleId);
+    const optimizedCo2 = calcEmissionKg(weeklyKm, suggestedVehicleId);
+    const weeklySavings = Number((currentCo2 - optimizedCo2).toFixed(2));
+    const monthlySavings = Number((weeklySavings * 4).toFixed(2));
+
+    activeAiPlan = {
+      routeId: highestRoute.id,
+      suggestedVehicleId,
+      weeklySavings
+    };
+
+    aiBody.innerHTML = `
+      <div class="ai-recommendation-box">
+        <p><strong>🔍 Ruta de mayor emisión detectada:</strong> ${highestRoute.origin} (${highestRoute.daysPerWeek} días/sem · ${highestRoute.schedule})</p>
+        <p>Actualmente generas <strong>${currentCo2.toFixed(2)} kg CO₂/semana</strong> con <strong>${currentVehicle.name}</strong>.</p>
+        <span class="ai-savings-pill">Sugerencia IA: Ahorra ${weeklySavings.toFixed(2)} kg CO₂/semana (${monthlySavings} kg/mes)</span>
+        <p class="text-muted" style="margin-top: 0.45rem;">
+          <strong>Propuesta:</strong> Migrar esta ruta a <strong>${suggestedVehicle.name}</strong> o coordinar viaje compartido con docentes de tu facultad en el turno de las ${highestRoute.schedule}.
+        </p>
+
+        <div class="ai-alt-selector">
+          <label for="facultyAiCustomSelect" style="font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 0.3rem;">
+            Personalizar alternativa antes de aplicar:
+          </label>
+          <select id="facultyAiCustomSelect" class="form-control">
+            <option value="bus_campus" ${suggestedVehicleId === "bus_campus" ? "selected" : ""}>Bus institucional docente (35 g CO₂/km)</option>
+            <option value="hibrido" ${suggestedVehicleId === "hibrido" ? "selected" : ""}>Auto híbrido / Carpooling docente (105 g CO₂/km)</option>
+            <option value="electrico" ${suggestedVehicleId === "electrico" ? "selected" : ""}>Auto eléctrico (45 g CO₂/km)</option>
+            <option value="publico" ${suggestedVehicleId === "publico" ? "selected" : ""}>Transporte público (68 g CO₂/km)</option>
+            <option value="bicicleta" ${suggestedVehicleId === "bicicleta" ? "selected" : ""}>Bicicleta (0 g CO₂/km)</option>
+          </select>
+        </div>
+
+        <div class="action-group">
+          <button type="button" id="acceptFacultyAiBtn" class="btn btn-accent btn-sm">Aceptar Sugerencia IA</button>
+          <button type="button" id="modifyFacultyAiBtn" class="btn btn-secondary btn-sm">Aplicar Opción Elegida</button>
+          <button type="button" id="rejectFacultyAiBtn" class="btn btn-danger-outline btn-sm">Rechazar Sugerencia</button>
+        </div>
+      </div>
+    `;
+  }
+
+  aiBody.addEventListener("click", (e) => {
+    if (!activeAiPlan) return;
+
+    const route = facultyRoutes.find((r) => r.id === activeAiPlan.routeId);
+    if (!route) return;
+
+    if (e.target.id === "acceptFacultyAiBtn") {
+      applyAiToFacultyRoute(route, activeAiPlan.suggestedVehicleId);
+    }
+
+    if (e.target.id === "modifyFacultyAiBtn") {
+      const sel = document.getElementById("facultyAiCustomSelect");
+      const chosenVehicle = sel ? sel.value : activeAiPlan.suggestedVehicleId;
+      applyAiToFacultyRoute(route, chosenVehicle);
+    }
+
+    if (e.target.id === "rejectFacultyAiBtn") {
+      activeAiPlan = null;
+      aiBody.innerHTML = `
+        <p class="text-muted">Sugerencia descartada. Mantienes tu configuración actual de traslado. Puedes volver a analizar cuando registres o edites una ruta.</p>
+      `;
+      showToast("Sugerencia de optimización rechazada.");
+    }
+  });
+
+  function applyAiToFacultyRoute(route, newVehicleId) {
+    const oldCo2 = getWeeklyCo2(route);
+    route.vehicleId = newVehicleId;
+    route.vehicleAlias = `${getEcoVehicle(newVehicleId).name} (Optimizado)`;
+    const newCo2 = getWeeklyCo2(route);
+    const savedDiff = Math.max(0, Number((oldCo2 - newCo2).toFixed(2)));
+
+    route.weeklySavedKg = Number((route.weeklySavedKg + savedDiff).toFixed(2));
+    route.aiOptimized = true;
+    activeAiPlan = null;
+
+    renderFacultyHistory();
+    runFacultyAiAnalysis();
+    showToast(`Plan IA aplicado: ahorro de ${savedDiff.toFixed(2)} kg CO₂/semana en "${route.origin}".`);
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Tabla Comparativa de Contaminación entre Vehículos
+     ------------------------------------------------------------------------ */
+  function renderComparisonTable() {
+    const query = compareSearchInput.value.trim().toLowerCase();
+    const weeklyKm = Math.max(1, parseFloat(compareKmInput.value) || 60);
+
+    // Ordenar de mayor a menor contaminación para identificar rápidamente los que más contaminan
+    const sortedVehicles = [...ECO_VEHICLES]
+      .sort((a, b) => b.gramsPerKm - a.gramsPerKm)
+      .filter(
+        (v) =>
+          v.name.toLowerCase().includes(query) ||
+          v.category.toLowerCase().includes(query) ||
+          v.impactLevel.toLowerCase().includes(query)
+      );
+
+    if (sortedVehicles.length === 0) {
+      comparisonTableBody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align:center; padding: 1.5rem; color: #475569;">
+            No se encontraron vehículos que coincidan con "${compareSearchInput.value}".
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    comparisonTableBody.innerHTML = sortedVehicles
+      .map((v) => {
+        const weeklyCo2 = ((v.gramsPerKm * weeklyKm) / 1000).toFixed(2);
+        const monthlyCo2 = (parseFloat(weeklyCo2) * 4).toFixed(2);
+        return `
+          <tr>
+            <td><strong>${v.name}</strong></td>
+            <td>${v.category}</td>
+            <td>${v.gramsPerKm} g/km</td>
+            <td><strong>${weeklyCo2} kg CO₂</strong></td>
+            <td>${monthlyCo2} kg CO₂</td>
+            <td><span class="status-badge ${v.impactClass}">${v.impactLevel}</span></td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  compareSearchInput.addEventListener("input", renderComparisonTable);
+  compareKmInput.addEventListener("input", renderComparisonTable);
+  resetTableBtn.addEventListener("click", () => {
+    compareSearchInput.value = "";
+    compareKmInput.value = "60";
+    renderComparisonTable();
+  });
+
+  /* ------------------------------------------------------------------------
+     4. Historial Semanal de Rutas (Actualizar y Eliminar)
+     ------------------------------------------------------------------------ */
+  function renderFacultyHistory() {
+    const totalRoutes = facultyRoutes.length;
+    const totalWeeklyKm = facultyRoutes.reduce((sum, r) => sum + getWeeklyKm(r), 0);
+    const totalWeeklyCo2 = facultyRoutes.reduce((sum, r) => sum + getWeeklyCo2(r), 0);
+    const totalWeeklySaved = facultyRoutes.reduce((sum, r) => sum + r.weeklySavedKg, 0);
+
+    routesCountEl.textContent = String(totalRoutes);
+    weeklyKmEl.textContent = `${totalWeeklyKm.toFixed(1)} km`;
+    weeklyCo2El.textContent = `${totalWeeklyCo2.toFixed(2)} kg CO₂`;
+    weeklySavedEl.textContent = `${totalWeeklySaved.toFixed(2)} kg CO₂`;
+
+    if (facultyRoutes.length === 0) {
+      historyGrid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <p><strong>No hay rutas semanales registradas.</strong></p>
+          <p>Utiliza el formulario superior para registrar tus traslados al campus.</p>
+        </div>
+      `;
+      return;
+    }
+
+    historyGrid.innerHTML = facultyRoutes
+      .map((route) => {
+        const vehicle = getEcoVehicle(route.vehicleId);
+        const wKm = getWeeklyKm(route);
+        const wCo2 = getWeeklyCo2(route);
+
+        return `
+          <article class="card">
+            <div>
+              <div class="item-meta">
+                <span class="tag-category">${route.daysPerWeek} día(s)/sem</span>
+                <span class="status-badge ${vehicle.impactClass}">${wCo2.toFixed(2)} kg CO₂/sem</span>
+              </div>
+              <h3>${route.origin}</h3>
+              <p class="history-card-details">
+                <strong>Vehículo:</strong> ${route.vehicleAlias} (${vehicle.name})<br>
+                <strong>Horario:</strong> ${route.schedule}<br>
+                <strong>Recorrido:</strong> ${route.dailyDistance} km/día (${wKm} km semanales)
+                ${route.aiOptimized ? '<br><span style="color:#166534;font-weight:600;">✓ Optimizado con IA</span>' : ""}
+              </p>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn btn-secondary btn-sm edit-faculty-route-btn" data-id="${route.id}">
+                Actualizar Ruta
+              </button>
+              <button type="button" class="btn btn-danger-outline btn-sm delete-faculty-route-btn" data-id="${route.id}">
+                Eliminar
+              </button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  historyGrid.addEventListener("click", (e) => {
+    const editBtn = e.target.closest(".edit-faculty-route-btn");
+    const deleteBtn = e.target.closest(".delete-faculty-route-btn");
+
+    if (editBtn) {
+      const route = facultyRoutes.find((r) => r.id === editBtn.dataset.id);
+      if (!route) return;
+
+      document.getElementById("editFacultyRouteId").value = route.id;
+      document.getElementById("editFacultyOrigin").value = route.origin;
+      document.getElementById("editFacultyDistance").value = route.dailyDistance;
+      document.getElementById("editFacultyDays").value = String(route.daysPerWeek);
+      document.getElementById("editFacultyVehicle").value = route.vehicleId;
+      document.getElementById("editFacultySchedule").value = route.schedule;
+
+      editForm.hidden = false;
+      editForm.scrollIntoView({ behavior: "smooth" });
+    }
+
+    if (deleteBtn) {
+      const idx = facultyRoutes.findIndex((r) => r.id === deleteBtn.dataset.id);
+      if (idx !== -1) {
+        const removed = facultyRoutes.splice(idx, 1)[0];
+        renderFacultyHistory();
+        runFacultyAiAnalysis();
+        showToast(`Ruta "${removed.origin}" eliminada del historial semanal.`);
+      }
+    }
+  });
+
+  editForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = document.getElementById("editFacultyRouteId").value;
+    const route = facultyRoutes.find((r) => r.id === id);
+    if (!route) return;
+
+    const origin = document.getElementById("editFacultyOrigin").value.trim();
+    const dailyDistance = parseFloat(document.getElementById("editFacultyDistance").value);
+    const daysPerWeek = parseInt(document.getElementById("editFacultyDays").value, 10);
+    const vehicleId = document.getElementById("editFacultyVehicle").value;
+    const schedule = document.getElementById("editFacultySchedule").value;
+
+    if (!origin || isNaN(dailyDistance) || dailyDistance <= 0) return;
+
+    route.origin = origin;
+    route.dailyDistance = dailyDistance;
+    route.daysPerWeek = daysPerWeek;
+    route.vehicleId = vehicleId;
+    route.vehicleAlias = getEcoVehicle(vehicleId).name;
+    route.schedule = schedule;
+
+    editForm.hidden = true;
+    renderFacultyHistory();
+    runFacultyAiAnalysis();
+    showToast(`Trayecto "${origin}" actualizado correctamente.`);
+  });
+
+  cancelEditBtn.addEventListener("click", () => {
+    editForm.hidden = true;
+  });
+
+  /* ------------------------------------------------------------------------
+     5. Gestión de Solicitudes de Viaje Compartido (Carpooling Docentes)
+     ------------------------------------------------------------------------ */
+  function renderFacultyCarpool() {
+    if (incomingRequests.length === 0) {
+      incomingList.innerHTML = `
+        <div class="empty-state">
+          <p><strong>No tienes solicitudes pendientes de colegas.</strong></p>
+          <p>Cuando otro docente solicite unirse a tu ruta, aparecerá aquí.</p>
+        </div>
+      `;
+    } else {
+      incomingList.innerHTML = incomingRequests
+        .map(
+          (req) => `
+          <div class="shared-item">
+            <div class="shared-item-info">
+              <strong>${req.colleague}</strong>
+              <span>Ruta: ${req.origin}</span>
+              <span>${req.days} · Ahorro estimado: <strong>${req.co2Reduction}</strong></span>
+            </div>
+            <div class="action-group">
+              <button type="button" class="btn btn-accent btn-sm approve-carpool-btn" data-id="${req.id}">
+                Aprobar
+              </button>
+              <button type="button" class="btn btn-danger-outline btn-sm reject-carpool-btn" data-id="${req.id}">
+                Rechazar
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    if (activeFacultyCarpools.length === 0) {
+      myCarpoolsList.innerHTML = `
+        <div class="empty-state">
+          <p><strong>No tienes viajes compartidos activos actualmente.</strong></p>
+          <p>Aprueba una solicitud de un colega para iniciar un traslado compartido.</p>
+        </div>
+      `;
+    } else {
+      myCarpoolsList.innerHTML = activeFacultyCarpools
+        .map(
+          (cp) => `
+          <div class="shared-item">
+            <div class="shared-item-info">
+              <strong>${cp.partner}</strong>
+              <span>${cp.route} · ${cp.schedule}</span>
+              <span>${cp.vehicle}</span>
+            </div>
+            <button type="button" class="btn btn-danger-outline btn-sm cancel-faculty-cp-btn" data-id="${cp.id}">
+              Cancelar Acuerdo
+            </button>
+          </div>
+        `
+        )
+        .join("");
+    }
+  }
+
+  incomingList.addEventListener("click", (e) => {
+    const approveBtn = e.target.closest(".approve-carpool-btn");
+    const rejectBtn = e.target.closest(".reject-carpool-btn");
+
+    if (approveBtn) {
+      const idx = incomingRequests.findIndex((r) => r.id === approveBtn.dataset.id);
+      if (idx !== -1) {
+        const approved = incomingRequests.splice(idx, 1)[0];
+        activeFacultyCarpools.unshift({
+          id: `FC-${Date.now()}`,
+          partner: approved.colleague,
+          route: approved.origin,
+          schedule: approved.days,
+          vehicle: `Viaje compartido aprobado (${approved.co2Reduction})`
+        });
+
+        // Sumar ahorro al primer registro semanal si existe
+        if (facultyRoutes.length > 0) {
+          facultyRoutes[0].weeklySavedKg = Number((facultyRoutes[0].weeklySavedKg + 3.5).toFixed(2));
+          renderFacultyHistory();
+        }
+
+        renderFacultyCarpool();
+        showToast(`Solicitud aprobada: compartirás ruta con ${approved.colleague}.`);
+      }
+    }
+
+    if (rejectBtn) {
+      const idx = incomingRequests.findIndex((r) => r.id === rejectBtn.dataset.id);
+      if (idx !== -1) {
+        const rejected = incomingRequests.splice(idx, 1)[0];
+        renderFacultyCarpool();
+        showToast(`Solicitud de ${rejected.colleague} rechazada.`);
+      }
+    }
+  });
+
+  myCarpoolsList.addEventListener("click", (e) => {
+    const cancelBtn = e.target.closest(".cancel-faculty-cp-btn");
+    if (!cancelBtn) return;
+
+    const idx = activeFacultyCarpools.findIndex((c) => c.id === cancelBtn.dataset.id);
+    if (idx !== -1) {
+      const canceled = activeFacultyCarpools.splice(idx, 1)[0];
+      renderFacultyCarpool();
+      showToast(`Viaje compartido con ${canceled.partner} cancelado.`);
+    }
+  });
+
+  // Inicialización de la vista docente
+  renderComparisonTable();
+  renderFacultyHistory();
+  runFacultyAiAnalysis();
+  renderFacultyCarpool();
 }
