@@ -14,6 +14,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (document.getElementById("facultyEcoPortal")) {
     initFacultyEcoPortal();
   }
+
+  // 3. Interfaz de Personas Adultas o con Movilidad Reducida (MOVILIDAD.HTML)
+  if (document.getElementById("accessibleEcoPortal")) {
+    initAccessibleEcoPortal();
+  }
 });
 
 /* ==========================================================================
@@ -141,7 +146,7 @@ function showToast(message) {
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => {
     toast.hidden = true;
-  }, 4500);
+  }, 4800);
 }
 
 /* ==========================================================================
@@ -805,7 +810,6 @@ function initStudentEcoPortal() {
    4. INTERFAZ DOCENTES UNIVERSITARIOS (DOCENTES.HTML)
    ========================================================================== */
 function initFacultyEcoPortal() {
-  // Rutas habituales registradas por el docente
   let facultyRoutes = [
     {
       id: "FR-201",
@@ -831,7 +835,6 @@ function initFacultyEcoPortal() {
     }
   ];
 
-  // Solicitudes entrantes de colegas para compartir vehículo
   let incomingRequests = [
     {
       id: "REQ-01",
@@ -851,7 +854,6 @@ function initFacultyEcoPortal() {
     }
   ];
 
-  // Acuerdos o solicitudes propias de carpooling docente
   let activeFacultyCarpools = [
     {
       id: "FC-01",
@@ -864,7 +866,6 @@ function initFacultyEcoPortal() {
 
   let activeAiPlan = null;
 
-  // Referencias DOM
   const routeForm = document.getElementById("facultyRouteForm");
   const vehicleAliasInput = document.getElementById("facultyVehicleAlias");
   const vehicleTypeSelect = document.getElementById("facultyVehicleType");
@@ -901,9 +902,6 @@ function initFacultyEcoPortal() {
     return calcEmissionKg(getWeeklyKm(route), route.vehicleId);
   }
 
-  /* ------------------------------------------------------------------------
-     1. Previsualización y registro de rutas habituales del docente
-     ------------------------------------------------------------------------ */
   function updateFacultyPreview() {
     const dist = parseFloat(distanceInput.value);
     const days = parseInt(daysPerWeekSelect.value, 10);
@@ -968,9 +966,6 @@ function initFacultyEcoPortal() {
     showToast(`Ruta registrada: ${origin} (${actualCo2.toFixed(2)} kg CO₂/semana).`);
   });
 
-  /* ------------------------------------------------------------------------
-     2. Análisis Comparativo y Sugerencias de Optimización por IA para Docentes
-     ------------------------------------------------------------------------ */
   function runFacultyAiAnalysis() {
     if (facultyRoutes.length === 0) {
       activeAiPlan = null;
@@ -980,7 +975,6 @@ function initFacultyEcoPortal() {
       return;
     }
 
-    // Identificar la ruta más contaminante
     const sortedByCo2 = [...facultyRoutes].sort((a, b) => getWeeklyCo2(b) - getWeeklyCo2(a));
     const highestRoute = sortedByCo2[0];
     const currentCo2 = getWeeklyCo2(highestRoute);
@@ -999,7 +993,6 @@ function initFacultyEcoPortal() {
       return;
     }
 
-    // Construir propuesta concreta según frecuencia y horario
     const suggestedVehicleId = highestRoute.schedule.includes("Hora punta") ? "bus_campus" : "hibrido";
     const suggestedVehicle = getEcoVehicle(suggestedVehicleId);
     const optimizedCo2 = calcEmissionKg(weeklyKm, suggestedVehicleId);
@@ -1084,14 +1077,10 @@ function initFacultyEcoPortal() {
     showToast(`Plan IA aplicado: ahorro de ${savedDiff.toFixed(2)} kg CO₂/semana en "${route.origin}".`);
   }
 
-  /* ------------------------------------------------------------------------
-     3. Tabla Comparativa de Contaminación entre Vehículos
-     ------------------------------------------------------------------------ */
   function renderComparisonTable() {
     const query = compareSearchInput.value.trim().toLowerCase();
     const weeklyKm = Math.max(1, parseFloat(compareKmInput.value) || 60);
 
-    // Ordenar de mayor a menor contaminación para identificar rápidamente los que más contaminan
     const sortedVehicles = [...ECO_VEHICLES]
       .sort((a, b) => b.gramsPerKm - a.gramsPerKm)
       .filter(
@@ -1138,9 +1127,6 @@ function initFacultyEcoPortal() {
     renderComparisonTable();
   });
 
-  /* ------------------------------------------------------------------------
-     4. Historial Semanal de Rutas (Actualizar y Eliminar)
-     ------------------------------------------------------------------------ */
   function renderFacultyHistory() {
     const totalRoutes = facultyRoutes.length;
     const totalWeeklyKm = facultyRoutes.reduce((sum, r) => sum + getWeeklyKm(r), 0);
@@ -1258,9 +1244,6 @@ function initFacultyEcoPortal() {
     editForm.hidden = true;
   });
 
-  /* ------------------------------------------------------------------------
-     5. Gestión de Solicitudes de Viaje Compartido (Carpooling Docentes)
-     ------------------------------------------------------------------------ */
   function renderFacultyCarpool() {
     if (incomingRequests.length === 0) {
       incomingList.innerHTML = `
@@ -1336,7 +1319,6 @@ function initFacultyEcoPortal() {
           vehicle: `Viaje compartido aprobado (${approved.co2Reduction})`
         });
 
-        // Sumar ahorro al primer registro semanal si existe
         if (facultyRoutes.length > 0) {
           facultyRoutes[0].weeklySavedKg = Number((facultyRoutes[0].weeklySavedKg + 3.5).toFixed(2));
           renderFacultyHistory();
@@ -1369,9 +1351,417 @@ function initFacultyEcoPortal() {
     }
   });
 
-  // Inicialización de la vista docente
   renderComparisonTable();
   renderFacultyHistory();
   runFacultyAiAnalysis();
   renderFacultyCarpool();
+}
+
+/* ==========================================================================
+   5. INTERFAZ PERSONAS ADULTAS O CON MOVILIDAD REDUCIDA (MOVILIDAD.HTML)
+   ========================================================================== */
+function initAccessibleEcoPortal() {
+  const accessibleFleet = [
+    {
+      id: "ACC-01",
+      name: "Bus Universitario con Rampa Hidráulica",
+      category: "Transporte Institucional Accesible",
+      co2Level: "Contamina menos (35 g CO₂/km)",
+      co2SavedVsCar: "Ahorra 1.57 kg de CO₂ cada 10 km frente a un auto a gasolina",
+      accessibility: "Rampa de piso bajo, espacio para silla de ruedas y asientos preferenciales",
+      routeInfo: "Puerta Principal ↔ Biblioteca Central y Aulario",
+      status: "Disponible"
+    },
+    {
+      id: "ACC-02",
+      name: "Vehículo Eléctrico Institucional (Carrito Interno)",
+      category: "Cero Emisiones Locales",
+      co2Level: "Contamina menos (15 g CO₂/km)",
+      co2SavedVsCar: "Ahorra 1.77 kg de CO₂ cada 10 km sin ruido ni humo",
+      accessibility: "Acceso lateral sin escalones y conductor capacitado en asistencia",
+      routeInfo: "Traslado interno entre facultades y comedores",
+      status: "Disponible"
+    },
+    {
+      id: "ACC-03",
+      name: "Traslado Puerta a Puerta Híbrido Accesible",
+      category: "Servicio Domicilio - Campus",
+      co2Level: "Emisión baja compartida (52 g CO₂/km)",
+      co2SavedVsCar: "Ahorra 1.40 kg de CO₂ cada 10 km al agrupar pasajeros cercanos",
+      accessibility: "Recogida en domicilio, maletero amplio para andador o silla plegable",
+      routeInfo: "Distritos cercanos → Ingreso directo a Facultad",
+      status: "Disponible"
+    },
+    {
+      id: "ACC-04",
+      name: "Auto Compartido Accesible con Acompañante",
+      category: "Carpooling Preferencial",
+      co2Level: "Emisión baja (60 g CO₂/km)",
+      co2SavedVsCar: "Ahorra 1.32 kg de CO₂ cada 10 km frente a viajar solo",
+      accessibility: "Asiento delantero amplio, parada en zona peatonal techada",
+      routeInfo: "Estación Central ↔ Pabellón de Administración",
+      status: "Disponible"
+    },
+    {
+      id: "ACC-05",
+      name: "Minibús Adaptado Ruta Sur",
+      category: "Transporte Institucional Accesible",
+      co2Level: "Contamina menos (40 g CO₂/km)",
+      co2SavedVsCar: "Ahorra 1.52 kg de CO₂ cada 10 km",
+      accessibility: "Plataforma elevadora y cinturones de seguridad adaptados",
+      routeInfo: "Av. Universitaria Sur ↔ Centro Médico Universitario",
+      status: "En ruta (Próximo turno 11:30 AM)"
+    }
+  ];
+
+  // Consultas habladas simuladas y respuestas de IA
+  const voiceScenarios = [
+    {
+      spokenText: "Quiero ir a la Biblioteca Central sin subir escaleras y contaminando poco",
+      filterKeyword: "Rampa",
+      recommendedId: "ACC-01",
+      aiExplanation:
+        "Para llegar a la Biblioteca Central sin escaleras, le recomiendo el Bus Universitario con Rampa Hidráulica. Es cómodo, tiene espacio reservado y ahorra 1.57 kg de CO₂ cada 10 km frente a un auto convencional."
+    },
+    {
+      spokenText: "Necesito moverme entre facultades dentro del campus porque me canso al caminar",
+      filterKeyword: "Eléctrico",
+      recommendedId: "ACC-02",
+      aiExplanation:
+        "Para desplazarse entre facultades sin esfuerzo, el Vehículo Eléctrico Institucional es ideal: no tiene escalones, lo deja en la puerta de cada pabellón y ahorra 1.77 kg de CO₂ cada 10 km."
+    },
+    {
+      spokenText: "Busco un transporte que me recoja en casa con mi silla plegable",
+      filterKeyword: "Puerta a Puerta",
+      recommendedId: "ACC-03",
+      aiExplanation:
+        "El Traslado Puerta a Puerta Híbrido Accesible pasa por su domicilio, cuenta con espacio para silla plegable o andador y ahorra 1.40 kg de CO₂ frente a un taxi a gasolina."
+    }
+  ];
+  let voiceScenarioIndex = 0;
+  let currentVoiceRecommendation = null;
+
+  // Lista de traslados solicitados por el usuario
+  const requestedTrips = [];
+
+  // Control de tamaño de letra y alto contraste
+  let fontScale = 112;
+  const minScale = 100;
+  const maxScale = 148;
+
+  const decreaseFontBtn = document.getElementById("decreaseFontBtn");
+  const increaseFontBtn = document.getElementById("increaseFontBtn");
+  const fontSizeIndicator = document.getElementById("fontSizeIndicator");
+  const toggleContrastBtn = document.getElementById("toggleContrastBtn");
+
+  const searchInput = document.getElementById("accessibleSearchInput");
+  const voiceQueryBtn = document.getElementById("voiceQueryBtn");
+  const clearBtn = document.getElementById("accessibleClearBtn");
+  const voiceFeedbackBox = document.getElementById("voiceFeedbackBox");
+  const accessibleAiPanel = document.getElementById("accessibleAiPanel");
+
+  const resultsCount = document.getElementById("accessibleResultsCount");
+  const catalogGrid = document.getElementById("accessibleCatalogGrid");
+  const requestsList = document.getElementById("accessibleRequestsList");
+
+  function updateFontScale() {
+    document.documentElement.style.fontSize = `${fontScale}%`;
+    fontSizeIndicator.textContent = `${fontScale}%`;
+    decreaseFontBtn.disabled = fontScale <= minScale;
+    increaseFontBtn.disabled = fontScale >= maxScale;
+  }
+
+  decreaseFontBtn.addEventListener("click", () => {
+    if (fontScale > minScale) {
+      fontScale -= 12;
+      updateFontScale();
+      showToast(`Tamaño de letra ajustado al ${fontScale}%.`);
+    }
+  });
+
+  increaseFontBtn.addEventListener("click", () => {
+    if (fontScale < maxScale) {
+      fontScale += 12;
+      updateFontScale();
+      showToast(`Tamaño de letra aumentado al ${fontScale}%.`);
+    }
+  });
+
+  toggleContrastBtn.addEventListener("click", () => {
+    const isHighContrast = document.body.classList.toggle("high-contrast");
+    toggleContrastBtn.setAttribute("aria-pressed", String(isHighContrast));
+    toggleContrastBtn.textContent = isHighContrast
+      ? "Desactivar Alto Contraste"
+      : "Activar Alto Contraste";
+    showToast(
+      isHighContrast
+        ? "Modo Alto Contraste activado para una lectura más nítida."
+        : "Colores normales restaurados."
+    );
+  });
+
+  /* ------------------------------------------------------------------------
+     Catálogo de Vehículos y Opciones de Traslado Accesible
+     ------------------------------------------------------------------------ */
+  function renderAccessibleCatalog() {
+    const query = searchInput.value.trim().toLowerCase();
+
+    const filtered = accessibleFleet.filter(
+      (item) =>
+        item.name.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query) ||
+        item.accessibility.toLowerCase().includes(query) ||
+        item.routeInfo.toLowerCase().includes(query)
+    );
+
+    resultsCount.textContent =
+      filtered.length === 1
+        ? "Se encontró 1 opción de traslado accesible:"
+        : `Se encontraron ${filtered.length} opciones de traslado accesible:`;
+
+    if (filtered.length === 0) {
+      catalogGrid.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <p><strong>No encontramos opciones con "${searchInput.value}".</strong></p>
+          <p>Presione el botón azul "Mostrar Todos" para ver todos los transportes accesibles.</p>
+        </div>
+      `;
+      return;
+    }
+
+    catalogGrid.innerHTML = filtered
+      .map((item) => {
+        const isAvailable = item.status === "Disponible";
+        const alreadyRequested = requestedTrips.some((r) => r.id === item.id);
+
+        const badgeClass = isAvailable
+          ? alreadyRequested
+            ? "status-medium"
+            : "status-low"
+          : "status-high";
+
+        const badgeText = alreadyRequested
+          ? "Solicitado"
+          : isAvailable
+          ? "Disponible"
+          : item.status;
+
+        return `
+          <article class="card">
+            <div>
+              <div class="item-meta">
+                <span class="tag-category">${item.category}</span>
+                <span class="status-badge ${badgeClass}">${badgeText}</span>
+              </div>
+              <h3>${item.name}</h3>
+              <ul class="accessible-feature-list">
+                <li><strong>🌱 Impacto ambiental:</strong> ${item.co2Level}</li>
+                <li><strong>♿ Accesibilidad:</strong> ${item.accessibility}</li>
+                <li><strong>📍 Recorrido:</strong> ${item.routeInfo}</li>
+                <li><strong>✨ Ahorro:</strong> ${item.co2SavedVsCar}</li>
+              </ul>
+            </div>
+            <button 
+              type="button" 
+              class="btn ${isAvailable && !alreadyRequested ? "btn-accent" : "btn-secondary"} btn-large btn-block request-accessible-btn" 
+              data-id="${item.id}"
+              ${!isAvailable || alreadyRequested ? "disabled" : ""}
+            >
+              ${
+                alreadyRequested
+                  ? "Traslado Ya Solicitado"
+                  : isAvailable
+                  ? "Solicitar Traslado Accesible"
+                  : "No Disponible Ahora"
+              }
+            </button>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
+  /* ------------------------------------------------------------------------
+     Mis Traslados Solicitados (Consulta y Cancelación por error)
+     ------------------------------------------------------------------------ */
+  function renderAccessibleRequests() {
+    if (requestedTrips.length === 0) {
+      requestsList.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <p><strong>Aún no ha solicitado ningún traslado accesible.</strong></p>
+          <p>Cuando elija un vehículo arriba y presione "Solicitar Traslado Accesible", aparecerá aquí.</p>
+        </div>
+      `;
+      return;
+    }
+
+    requestsList.innerHTML = requestedTrips
+      .map(
+        (req) => `
+        <article class="card loan-card">
+          <div>
+            <div class="item-meta">
+              <span class="tag-category">${req.category}</span>
+              <span class="status-badge status-low">Confirmado</span>
+            </div>
+            <h3>${req.name}</h3>
+            <p class="history-card-details">
+              <strong>Ruta:</strong> ${req.routeInfo}<br>
+              <strong>Accesibilidad:</strong> ${req.accessibility}
+            </p>
+            <div class="loan-due">
+              ${req.co2SavedVsCar}. Un asistente del campus confirmará su abordaje.
+            </div>
+          </div>
+          <button 
+            type="button" 
+            class="btn btn-danger-outline btn-large btn-block cancel-accessible-btn" 
+            data-id="${req.id}"
+          >
+            Cancelar Solicitud
+          </button>
+        </article>
+      `
+      )
+      .join("");
+  }
+
+  /* ------------------------------------------------------------------------
+     Asistente y Búsqueda por Voz Simulada por IA (Aceptar, Modificar, Rechazar)
+     ------------------------------------------------------------------------ */
+  voiceQueryBtn.addEventListener("click", () => {
+    voiceFeedbackBox.hidden = false;
+    voiceFeedbackBox.textContent = "🎙️ Escuchando su consulta... Por favor espere un momento.";
+    voiceQueryBtn.disabled = true;
+
+    setTimeout(() => {
+      const scenario = voiceScenarios[voiceScenarioIndex % voiceScenarios.length];
+      voiceScenarioIndex += 1;
+
+      searchInput.value = scenario.filterKeyword;
+      voiceFeedbackBox.textContent = `✅ Consulta escuchada: "${scenario.spokenText}"`;
+      voiceQueryBtn.disabled = false;
+
+      currentVoiceRecommendation = scenario;
+      renderVoiceAiPanel(scenario);
+      renderAccessibleCatalog();
+    }, 1000);
+  });
+
+  function renderVoiceAiPanel(scenario) {
+    const recItem = accessibleFleet.find((f) => f.id === scenario.recommendedId);
+    if (!recItem) return;
+
+    accessibleAiPanel.hidden = false;
+    accessibleAiPanel.innerHTML = `
+      <span class="ai-badge">✨ Recomendación del Asistente IA</span>
+      <h3 style="margin-bottom: 0.5rem;">Opción recomendada: ${recItem.name}</h3>
+      <p style="margin-bottom: 0.65rem;">${scenario.aiExplanation}</p>
+      <span class="ai-savings-pill">${recItem.co2SavedVsCar}</span>
+
+      <div class="ai-alt-selector">
+        <label for="accessibleAiModifySelect" style="font-weight: 700; display: block; margin-bottom: 0.4rem;">
+          Si desea cambiar la opción recomendada, elija otro transporte aquí:
+        </label>
+        <select id="accessibleAiModifySelect" class="form-control form-control-large">
+          <option value="ACC-01" ${recItem.id === "ACC-01" ? "selected" : ""}>Bus Universitario con Rampa Hidráulica</option>
+          <option value="ACC-02" ${recItem.id === "ACC-02" ? "selected" : ""}>Vehículo Eléctrico Institucional (Carrito Interno)</option>
+          <option value="ACC-03" ${recItem.id === "ACC-03" ? "selected" : ""}>Traslado Puerta a Puerta Híbrido Accesible</option>
+          <option value="ACC-04" ${recItem.id === "ACC-04" ? "selected" : ""}>Auto Compartido Accesible con Acompañante</option>
+        </select>
+      </div>
+
+      <div class="action-group" style="margin-top: 0.85rem;">
+        <button type="button" id="acceptVoiceAiBtn" class="btn btn-accent btn-large">
+          Aceptar y Solicitar Traslado
+        </button>
+        <button type="button" id="modifyVoiceAiBtn" class="btn btn-secondary btn-large">
+          Solicitar Opción Elegida
+        </button>
+        <button type="button" id="rejectVoiceAiBtn" class="btn btn-danger-outline btn-large">
+          Rechazar Sugerencia
+        </button>
+      </div>
+    `;
+  }
+
+  accessibleAiPanel.addEventListener("click", (e) => {
+    if (!currentVoiceRecommendation) return;
+
+    if (e.target.id === "acceptVoiceAiBtn") {
+      requestAccessibleTransport(currentVoiceRecommendation.recommendedId);
+      accessibleAiPanel.hidden = true;
+      currentVoiceRecommendation = null;
+    }
+
+    if (e.target.id === "modifyVoiceAiBtn") {
+      const sel = document.getElementById("accessibleAiModifySelect");
+      const chosenId = sel ? sel.value : currentVoiceRecommendation.recommendedId;
+      requestAccessibleTransport(chosenId);
+      accessibleAiPanel.hidden = true;
+      currentVoiceRecommendation = null;
+    }
+
+    if (e.target.id === "rejectVoiceAiBtn") {
+      accessibleAiPanel.hidden = true;
+      currentVoiceRecommendation = null;
+      searchInput.value = "";
+      renderAccessibleCatalog();
+      showToast("Sugerencia rechazada. Puede elegir libremente cualquier transporte de la lista.");
+    }
+  });
+
+  function requestAccessibleTransport(transportId) {
+    const item = accessibleFleet.find((f) => f.id === transportId);
+    if (!item || item.status !== "Disponible") return;
+
+    const exists = requestedTrips.some((r) => r.id === item.id);
+    if (exists) {
+      showToast(`Ya tiene una solicitud activa para "${item.name}".`);
+      return;
+    }
+
+    requestedTrips.unshift({ ...item });
+    renderAccessibleCatalog();
+    renderAccessibleRequests();
+    showToast(`¡Listo! Se registró su solicitud para "${item.name}". Puede verla abajo en Sus Traslados Solicitados.`);
+  }
+
+  // Eventos de búsqueda, solicitud desde catálogo y cancelación
+  searchInput.addEventListener("input", () => {
+    voiceFeedbackBox.hidden = true;
+    renderAccessibleCatalog();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    searchInput.value = "";
+    voiceFeedbackBox.hidden = true;
+    accessibleAiPanel.hidden = true;
+    currentVoiceRecommendation = null;
+    renderAccessibleCatalog();
+    showToast("Mostrando todas las opciones de traslado accesible.");
+  });
+
+  catalogGrid.addEventListener("click", (e) => {
+    const btn = e.target.closest(".request-accessible-btn");
+    if (!btn) return;
+    requestAccessibleTransport(btn.dataset.id);
+  });
+
+  requestsList.addEventListener("click", (e) => {
+    const btn = e.target.closest(".cancel-accessible-btn");
+    if (!btn) return;
+
+    const index = requestedTrips.findIndex((r) => r.id === btn.dataset.id);
+    if (index !== -1) {
+      const canceled = requestedTrips.splice(index, 1)[0];
+      renderAccessibleCatalog();
+      renderAccessibleRequests();
+      showToast(`Se canceló su solicitud de "${canceled.name}".`);
+    }
+  });
+
+  updateFontScale();
+  renderAccessibleCatalog();
+  renderAccessibleRequests();
 }
