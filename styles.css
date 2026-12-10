@@ -1,302 +1,851 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EcoHuella | Movilidad Universitaria para Estudiantes</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <!-- Menú de navegación compartido entre las tres interfaces -->
-  <header class="site-header">
-    <div class="container header-container">
-      <a href="index.html" class="brand" aria-label="Inicio EcoHuella">
-        <span class="brand-icon" aria-hidden="true">🌱</span>
-        <span class="brand-text">Eco<strong>Huella</strong></span>
-      </a>
+/* ==========================================================================
+   VARIABLES Y REGLA 60-30-10
+   - 60% Principal: Blanco (#FFFFFF) y superficies claras (#F8FAFC)
+   - 30% Secundario: Azul institucional (#1E3A8A / #1D4ED8)
+   - 10% Acento: Amarillo (#FACC15) para acciones importantes
+   ========================================================================== */
+:root {
+  --color-white: #FFFFFF;
+  --color-bg-light: #F8FAFC;
+  --color-border: #E2E8F0;
+  --color-text-main: #0F172A;
+  --color-text-muted: #475569;
 
-      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menú de navegación">
-        ☰
-      </button>
+  /* 30% Secundario: Azul */
+  --color-blue-dark: #1E3A8A;
+  --color-blue-primary: #1D4ED8;
+  --color-blue-soft: #EFF6FF;
 
-      <nav class="main-nav" id="mainNav" aria-label="Navegación de perfiles">
-        <ul class="nav-list">
-          <li><a href="index.html" class="nav-link active" aria-current="page">Estudiantes</a></li>
-          <li><a href="DOCENTES.HTML" class="nav-link">Docentes</a></li>
-          <li><a href="MOVILIDAD.HTML" class="nav-link">Movilidad Accesible</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
+  /* 10% Acento: Amarillo */
+  --color-yellow-accent: #FACC15;
+  --color-yellow-hover: #EAB308;
+  --color-yellow-text: #0F172A;
 
-  <main id="studentEcoPortal">
-    <!-- Pantalla de bienvenida -->
-    <section class="hero-section">
-      <div class="container hero-content">
-        <span class="badge-role">Portal de Estudiantes Universitarios</span>
-        <h1>Mide y reduce la huella de carbono de tus viajes al campus</h1>
-        <p>Compara el impacto ambiental de cada transporte, calcula las emisiones de tus trayectos diarios y recibe sugerencias inteligentes para moverte de forma más limpia y económica.</p>
-        <div class="hero-actions">
-          <a href="#calculadora-trayectos" class="btn btn-accent">Calcular y Registrar Viaje</a>
-          <a href="#comparador-vehiculos" class="btn btn-outline-light">Comparar Vehículos</a>
-          <a href="#movilidad-compartida" class="btn btn-outline-light">Bus y Carpooling</a>
-          <a href="#historial-viajes" class="btn btn-outline-light">Mis Viajes y Reservas</a>
-        </div>
-      </div>
-    </section>
+  /* Estados semánticos */
+  --color-success-bg: #DCFCE7;
+  --color-success-text: #166534;
+  --color-warning-bg: #FEF3C7;
+  --color-warning-text: #92400E;
+  --color-danger-bg: #FEE2E2;
+  --color-danger-text: #991B1B;
 
-    <!-- Notificación dinámica de estado del sistema -->
-    <div id="toastNotification" class="toast" role="status" aria-live="polite" hidden></div>
+  /* Geometría y sombras */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.1);
+}
 
-    <!-- Sección 1: Buscador y Calculadora de Trayectos + Recomendación IA -->
-    <section id="calculadora-trayectos" class="section-block">
-      <div class="container">
-        <div class="section-header">
-          <h2>Calculadora y Registro de Trayectos al Campus</h2>
-          <p>Selecciona un punto de partida frecuente o ingresa la distancia en kilómetros para conocer tu emisión de CO₂.</p>
-        </div>
+/* ==========================================================================
+   RESET Y BASE
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-        <div class="two-column-layout">
-          <!-- Formulario sencillo de cálculo y registro -->
-          <form id="tripCalculatorForm" class="card form-card">
-            <h3>Datos de tu Traslado</h3>
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
 
-            <div class="form-group">
-              <label for="originPreset">Punto de partida habitual (autocompleta distancia)</label>
-              <select id="originPreset" class="form-control">
-                <option value="">-- Selecciona un punto o escribe una distancia --</option>
-                <option value="Residencias Universitarias Norte|2.5">Residencias Universitarias Norte (2.5 km)</option>
-                <option value="Estación Central de Metro|6.0">Estación Central de Metro (6.0 km)</option>
-                <option value="Distrito Miraflores / Sur|11.5">Distrito Miraflores / Sur (11.5 km)</option>
-                <option value="Terminal Terrestre Este|15.0">Terminal Terrestre Este (15.0 km)</option>
-                <option value="Zona Residencial Oeste|8.2">Zona Residencial Oeste (8.2 km)</option>
-              </select>
-            </div>
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--color-white);
+  color: var(--color-text-main);
+  line-height: 1.6;
+}
 
-            <div class="form-row">
-              <div class="form-group">
-                <label for="tripOriginInput">Origen del trayecto</label>
-                <input type="text" id="tripOriginInput" class="form-control" placeholder="Ej. Estación Central" required>
-              </div>
+.container {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
 
-              <div class="form-group">
-                <label for="tripDistanceInput">Distancia al campus (km)</label>
-                <input type="number" id="tripDistanceInput" class="form-control" min="0.2" max="150" step="0.1" placeholder="Ej. 6.5" required>
-              </div>
-            </div>
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
 
-            <div class="form-group">
-              <label for="tripVehicleSelect">Medio de transporte utilizado</label>
-              <select id="tripVehicleSelect" class="form-control" required>
-                <option value="">-- Elige un vehículo --</option>
-                <option value="gasolina">Auto a gasolina (192 g CO₂/km · Alta emisión)</option>
-                <option value="diesel">Auto diésel (171 g CO₂/km · Alta emisión)</option>
-                <option value="hibrido">Auto híbrido (105 g CO₂/km · Emisión media)</option>
-                <option value="electrico">Auto eléctrico (45 g CO₂/km · Baja emisión)</option>
-                <option value="publico">Transporte público urbano (68 g CO₂/km · Emisión baja)</option>
-                <option value="bus_campus">Bus universitario (35 g CO₂/km · Muy baja emisión)</option>
-                <option value="bicicleta">Bicicleta (0 g CO₂/km · Cero emisiones)</option>
-                <option value="caminata">Caminata (0 g CO₂/km · Cero emisiones)</option>
-              </select>
-            </div>
+/* ==========================================================================
+   HEADER Y NAVEGACIÓN COMPARTIDA
+   ========================================================================== */
+.site-header {
+  background-color: var(--color-blue-dark);
+  color: var(--color-white);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
 
-            <!-- Vista previa instantánea del cálculo -->
-            <div id="liveCalculationBox" class="calc-preview" aria-live="polite">
-              <span>Completa la distancia y el vehículo para ver la emisión estimada antes de registrar.</span>
-            </div>
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+}
 
-            <button type="submit" class="btn btn-accent btn-block">Registrar Viaje y Calcular Huella</button>
-          </form>
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--color-white);
+  text-decoration: none;
+  font-size: 1.3rem;
+}
 
-          <!-- Panel de Recomendaciones de Movilidad Sostenible por IA -->
-          <div class="card ai-panel" id="aiRecommendationCard">
-            <div class="ai-header">
-              <span class="ai-badge">✨ Asistente IA EcoHuella</span>
-              <h3>Recomendación de Movilidad Sostenible</h3>
-            </div>
+.brand-icon {
+  font-size: 1.5rem;
+}
 
-            <div id="aiRecommendationBody">
-              <p class="text-muted">
-                Registra un trayecto al campus en el formulario de la izquierda. Si utilizas un vehículo de alta o media emisión, nuestra IA calculará automáticamente alternativas más limpias, el ahorro de CO₂ y te permitirá decidir si deseas cambiar tu viaje.
-              </p>
-              <div class="ai-tip-box">
-                <strong>Dato rápido del campus:</strong> Cambiar 10 km diarios de auto a gasolina por bus universitario o bicicleta reduce más de <strong>35 kg de CO₂ al mes</strong>.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+.nav-list {
+  display: flex;
+  list-style: none;
+  gap: 0.5rem;
+}
 
-    <!-- Sección 2: Buscador, Filtros y Comparador de Vehículos -->
-    <section id="comparador-vehiculos" class="section-block section-alt">
-      <div class="container">
-        <div class="section-header">
-          <h2>Comparador de Vehículos y Emisiones de CO₂</h2>
-          <p>Filtra por categoría o busca un vehículo para identificar cuáles contaminan más y cuáles menos en tu ruta.</p>
-        </div>
+.nav-link {
+  display: inline-block;
+  color: var(--color-white);
+  text-decoration: none;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
 
-        <div class="search-panel">
-          <div class="search-input-group">
-            <label for="vehicleSearchInput" class="sr-only">Buscar vehículo o combustible</label>
-            <input 
-              type="search" 
-              id="vehicleSearchInput" 
-              class="form-control" 
-              placeholder="Buscar por tipo de vehículo (ej. bicicleta, bus, gasolina, eléctrico)..."
-              autocomplete="off"
-            >
-            <div class="sort-control-group">
-              <label for="compareDistanceInput" class="sr-only">Distancia de referencia (km)</label>
-              <input 
-                type="number" 
-                id="compareDistanceInput" 
-                class="form-control" 
-                value="10" 
-                min="1" 
-                max="100" 
-                step="0.5"
-                title="Distancia de comparación en kilómetros"
-              >
-              <span class="unit-tag">km de ruta</span>
-            </div>
-            <button type="button" id="clearVehicleFilterBtn" class="btn btn-secondary">Restablecer</button>
-          </div>
+.nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
 
-          <div class="filter-bar" role="group" aria-label="Filtrar por categoría de transporte">
-            <button type="button" class="filter-btn active" data-category="Todos">Todos</button>
-            <button type="button" class="filter-btn" data-category="Cero emisiones">Cero emisiones</button>
-            <button type="button" class="filter-btn" data-category="Transporte público">Transporte público</button>
-            <button type="button" class="filter-btn" data-category="Vehículos particulares">Vehículos particulares</button>
-          </div>
-        </div>
+.nav-link.active {
+  background-color: var(--color-yellow-accent);
+  color: var(--color-yellow-text);
+  font-weight: 700;
+}
 
-        <p id="vehicleResultsCount" class="results-info">Comparando 8 medios de transporte ordenados de menor a mayor emisión</p>
-        <div id="vehicleComparatorGrid" class="catalog-grid">
-          <!-- Renderizado dinámicamente desde app.js -->
-        </div>
-      </div>
-    </section>
+.menu-toggle {
+  display: none;
+  background: transparent;
+  border: 2px solid var(--color-white);
+  color: var(--color-white);
+  font-size: 1.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
 
-    <!-- Sección 3: Bus Universitario y Carpooling Estudiantil -->
-    <section id="movilidad-compartida" class="section-block">
-      <div class="container">
-        <div class="section-header">
-          <h2>Transporte Sostenible Compartido</h2>
-          <p>Reserva tu asiento en el bus institucional del campus o únete al auto compartido de otros estudiantes.</p>
-        </div>
+/* ==========================================================================
+   HERO / BIENVENIDA (30% AZUL SECUNDARIO)
+   ========================================================================== */
+.hero-section {
+  background: linear-gradient(135deg, var(--color-blue-dark) 0%, var(--color-blue-primary) 100%);
+  color: var(--color-white);
+  padding: 3.25rem 0;
+}
 
-        <div class="two-column-layout">
-          <!-- Columna A: Reserva de Cupo en Bus del Campus -->
-          <div class="card">
-            <h3>🚌 Bus Universitario Gratuito</h3>
-            <p class="text-muted">Rutas troncales hacia el campus con 82% menos emisiones por pasajero.</p>
-            <div id="campusBusList" class="shared-list">
-              <!-- Renderizado dinámicamente desde app.js -->
-            </div>
-          </div>
+.hero-content {
+  max-width: 820px;
+}
 
-          <!-- Columna B: Carpooling Universitario -->
-          <div class="card">
-            <h3>🚗 Carpooling Universitario (Viaje Compartido)</h3>
-            <p class="text-muted">Comparte ruta con compañeros de tu facultad y divide la huella de carbono.</p>
-            <div id="carpoolList" class="shared-list">
-              <!-- Renderizado dinámicamente desde app.js -->
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+.badge-role {
+  display: inline-block;
+  background-color: rgba(255, 255, 255, 0.18);
+  color: var(--color-white);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  margin-bottom: 0.9rem;
+}
 
-    <!-- Sección 4: Historial de Viajes, Edición y Reservas Activas -->
-    <section id="historial-viajes" class="section-block section-alt">
-      <div class="container">
-        <div class="section-header">
-          <h2>Mi Historial de Viajes y Reservas Activas</h2>
-          <p>Consulta tus registros, edita distancias o vehículos si cometiste un error, y cancela reservas cuando lo necesites.</p>
-        </div>
+.hero-content h1 {
+  font-size: 2.2rem;
+  line-height: 1.22;
+  margin-bottom: 0.95rem;
+}
 
-        <!-- Resumen de impacto acumulado -->
-        <div class="summary-strip" id="studentSummaryStrip">
-          <div class="summary-item">
-            <span class="summary-label">Viajes registrados</span>
-            <strong id="totalTripsCount">0</strong>
-          </div>
-          <div class="summary-item">
-            <span class="summary-label">Distancia acumulada</span>
-            <strong id="totalDistanceCount">0.0 km</strong>
-          </div>
-          <div class="summary-item">
-            <span class="summary-label">Huella total emitida</span>
-            <strong id="totalCo2Count">0.00 kg CO₂</strong>
-          </div>
-          <div class="summary-item summary-highlight">
-            <span class="summary-label">CO₂ ahorrado con alternativas</span>
-            <strong id="totalSavedCo2Count">0.00 kg CO₂</strong>
-          </div>
-        </div>
+.hero-content p {
+  font-size: 1.08rem;
+  color: #E2E8F0;
+  margin-bottom: 1.65rem;
+}
 
-        <!-- Formulario inline para editar un viaje existente (oculto hasta que se pulse Editar) -->
-        <form id="editTripForm" class="card edit-panel" hidden>
-          <h3>Modificar Viaje Registrado</h3>
-          <input type="hidden" id="editTripId">
-          <div class="form-row-three">
-            <div class="form-group">
-              <label for="editTripOrigin">Origen</label>
-              <input type="text" id="editTripOrigin" class="form-control" required>
-            </div>
-            <div class="form-group">
-              <label for="editTripDistance">Nueva distancia (km)</label>
-              <input type="number" id="editTripDistance" class="form-control" min="0.2" max="150" step="0.1" required>
-            </div>
-            <div class="form-group">
-              <label for="editTripVehicle">Nuevo vehículo</label>
-              <select id="editTripVehicle" class="form-control" required>
-                <option value="gasolina">Auto a gasolina</option>
-                <option value="diesel">Auto diésel</option>
-                <option value="hibrido">Auto híbrido</option>
-                <option value="electrico">Auto eléctrico</option>
-                <option value="publico">Transporte público urbano</option>
-                <option value="bus_campus">Bus universitario</option>
-                <option value="bicicleta">Bicicleta</option>
-                <option value="caminata">Caminata</option>
-              </select>
-            </div>
-          </div>
-          <div class="action-group">
-            <button type="submit" class="btn btn-accent">Guardar Cambios</button>
-            <button type="button" id="cancelEditTripBtn" class="btn btn-secondary">Cancelar Edición</button>
-          </div>
-        </form>
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
 
-        <div class="two-column-layout">
-          <!-- Lista de viajes registrados -->
-          <div>
-            <h3 class="subsection-title">Viajes Registrados</h3>
-            <div id="tripHistoryList" class="stack-list">
-              <!-- Renderizado dinámicamente desde app.js -->
-            </div>
-          </div>
+/* ==========================================================================
+   BOTONES (10% AMARILLO PARA ACCIONES PRINCIPALES, 30% AZUL SECUNDARIOS)
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.7rem 1.2rem;
+  font-size: 0.96rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
 
-          <!-- Lista de reservas de bus y carpooling -->
-          <div>
-            <h3 class="subsection-title">Mis Cupos Reservados (Bus y Carpooling)</h3>
-            <div id="activeBookingsList" class="stack-list">
-              <!-- Renderizado dinámicamente desde app.js -->
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+.btn:active {
+  transform: scale(0.98);
+}
 
-  <footer class="site-footer">
-    <div class="container footer-content">
-      <p><strong>EcoHuella</strong> — Plataforma Universitaria de Movilidad Sostenible</p>
-      <p class="footer-sub">Comprometidos con un campus neutro en carbono · Uso gratuito para toda la comunidad universitaria.</p>
-    </div>
-  </footer>
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
 
-  <script src="app.js"></script>
-</body>
-</html>
+.btn-accent {
+  background-color: var(--color-yellow-accent);
+  color: var(--color-yellow-text);
+  border-color: var(--color-yellow-accent);
+}
+
+.btn-accent:hover:not(:disabled) {
+  background-color: var(--color-yellow-hover);
+  border-color: var(--color-yellow-hover);
+}
+
+.btn-secondary {
+  background-color: var(--color-blue-primary);
+  color: var(--color-white);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-blue-dark);
+}
+
+.btn-outline-light {
+  background-color: transparent;
+  color: var(--color-white);
+  border-color: var(--color-white);
+}
+
+.btn-outline-light:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.btn-outline-blue {
+  background-color: var(--color-white);
+  color: var(--color-blue-primary);
+  border-color: var(--color-blue-primary);
+}
+
+.btn-outline-blue:hover:not(:disabled) {
+  background-color: var(--color-blue-soft);
+}
+
+.btn-danger-outline {
+  background-color: var(--color-white);
+  color: var(--color-danger-text);
+  border-color: #FCA5A5;
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background-color: var(--color-danger-bg);
+}
+
+.btn-sm {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.86rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ==========================================================================
+   SECCIONES (60% FONDO BLANCO)
+   ========================================================================== */
+.section-block {
+  padding: 3.25rem 0;
+  background-color: var(--color-white);
+}
+
+.section-alt {
+  background-color: var(--color-bg-light);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.section-header {
+  margin-bottom: 1.85rem;
+}
+
+.section-header h2 {
+  font-size: 1.72rem;
+  color: var(--color-blue-dark);
+  margin-bottom: 0.3rem;
+}
+
+.section-header p {
+  color: var(--color-text-muted);
+}
+
+.subsection-title {
+  color: var(--color-blue-dark);
+  font-size: 1.18rem;
+  margin-bottom: 0.9rem;
+}
+
+/* ==========================================================================
+   LAYOUTS, TARJETAS Y FORMULARIOS
+   ========================================================================== */
+.two-column-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.4rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.card h3 {
+  color: var(--color-blue-dark);
+  margin-bottom: 0.75rem;
+  font-size: 1.22rem;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin-bottom: 0.35rem;
+  color: var(--color-text-main);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.form-row-three {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr 1fr;
+  gap: 0.85rem;
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.98rem;
+  font-family: inherit;
+  color: var(--color-text-main);
+  background-color: var(--color-white);
+  border: 1.5px solid #CBD5E1;
+  border-radius: var(--radius-sm);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--color-blue-primary);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16);
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  margin-bottom: 1rem;
+}
+
+.calc-preview {
+  background-color: var(--color-blue-soft);
+  border-left: 4px solid var(--color-blue-primary);
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.93rem;
+  color: var(--color-blue-dark);
+  margin-bottom: 1.1rem;
+}
+
+/* ==========================================================================
+   PANEL DE RECOMENDACIÓN IA
+   ========================================================================== */
+.ai-panel {
+  border-top: 4px solid var(--color-blue-primary);
+}
+
+.ai-header {
+  margin-bottom: 0.75rem;
+}
+
+.ai-badge {
+  display: inline-block;
+  background-color: var(--color-blue-soft);
+  color: var(--color-blue-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  margin-bottom: 0.45rem;
+}
+
+.ai-tip-box {
+  background-color: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+  font-size: 0.92rem;
+  color: var(--color-text-main);
+}
+
+.ai-recommendation-box {
+  background-color: var(--color-blue-soft);
+  border: 1.5px solid var(--color-blue-primary);
+  border-radius: var(--radius-md);
+  padding: 1.1rem;
+  margin-bottom: 1rem;
+}
+
+.ai-savings-pill {
+  display: inline-block;
+  background-color: var(--color-success-bg);
+  color: var(--color-success-text);
+  font-weight: 700;
+  font-size: 0.88rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  margin: 0.5rem 0;
+}
+
+.ai-alt-selector {
+  margin: 0.85rem 0;
+}
+
+/* ==========================================================================
+   BUSCADOR, FILTROS Y COMPARADOR DE VEHÍCULOS
+   ========================================================================== */
+.search-panel {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.2rem;
+  margin-bottom: 1.15rem;
+}
+
+.search-input-group {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.75rem;
+  margin-bottom: 0.95rem;
+  align-items: center;
+}
+
+.sort-control-group {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sort-control-group input {
+  width: 95px;
+}
+
+.unit-tag {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-btn {
+  background-color: var(--color-white);
+  color: var(--color-blue-dark);
+  border: 1.5px solid #CBD5E1;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-btn:hover {
+  border-color: var(--color-blue-primary);
+  background-color: var(--color-blue-soft);
+}
+
+.filter-btn.active {
+  background-color: var(--color-blue-primary);
+  color: var(--color-white);
+  border-color: var(--color-blue-primary);
+}
+
+.results-info {
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+  gap: 1.2rem;
+}
+
+.item-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.7rem;
+}
+
+.tag-category {
+  background-color: var(--color-blue-soft);
+  color: var(--color-blue-dark);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-sm);
+}
+
+.status-badge {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+}
+
+.status-low {
+  background-color: var(--color-success-bg);
+  color: var(--color-success-text);
+}
+
+.status-medium {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+
+.status-high {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.emission-meter {
+  width: 100%;
+  height: 8px;
+  background-color: #E2E8F0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.65rem 0;
+}
+
+.emission-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.fill-low {
+  background-color: #16A34A;
+}
+
+.fill-medium {
+  background-color: #D97706;
+}
+
+.fill-high {
+  background-color: #DC2626;
+}
+
+.emission-numbers {
+  font-size: 0.92rem;
+  color: var(--color-text-main);
+  margin-bottom: 0.85rem;
+}
+
+/* ==========================================================================
+   TABLAS COMPARATIVAS (DOCENTES)
+   ========================================================================== */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  padding: 0;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 700px;
+}
+
+.data-table thead {
+  background-color: var(--color-blue-dark);
+  color: var(--color-white);
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.95rem 1.1rem;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.94rem;
+}
+
+.data-table th {
+  font-weight: 600;
+}
+
+.data-table tbody tr:hover {
+  background-color: var(--color-blue-soft);
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==========================================================================
+   BUS UNIVERSITARIO Y CARPOOLING
+   ========================================================================== */
+.shared-list,
+.stack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.shared-item {
+  background-color: var(--color-bg-light);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-blue-primary);
+  border-radius: var(--radius-sm);
+  padding: 0.95rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.shared-item-info strong {
+  display: block;
+  font-size: 0.98rem;
+  color: var(--color-text-main);
+}
+
+.shared-item-info span {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   HISTORIAL, RESUMEN DE IMPACTO Y EDICIÓN
+   ========================================================================== */
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.summary-item {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.summary-highlight {
+  border-left: 4px solid #16A34A;
+}
+
+.summary-label {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.summary-item strong {
+  font-size: 1.3rem;
+  color: var(--color-blue-dark);
+}
+
+.edit-panel {
+  border: 2px solid var(--color-blue-primary);
+  margin-bottom: 1.5rem;
+}
+
+.history-card {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1.1rem 1.2rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.history-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.history-card-details {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0.85rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem 1rem;
+  background-color: var(--color-white);
+  border: 1px dashed #CBD5E1;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   NOTIFICACIÓN TOAST
+   ========================================================================== */
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  background-color: var(--color-blue-dark);
+  color: var(--color-white);
+  border-left: 5px solid var(--color-yellow-accent);
+  padding: 1rem 1.35rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-weight: 500;
+  max-width: 390px;
+  z-index: 200;
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+.site-footer {
+  background-color: var(--color-blue-dark);
+  color: var(--color-white);
+  padding: 2rem 0;
+  margin-top: 2rem;
+}
+
+.footer-content {
+  text-align: center;
+}
+
+.footer-sub {
+  color: #CBD5E1;
+  font-size: 0.9rem;
+  margin-top: 0.35rem;
+}
+
+/* ==========================================================================
+   DISEÑO ADAPTABLE (CELULARES Y TABLETS)
+   ========================================================================== */
+@media (max-width: 860px) {
+  .summary-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: inline-block;
+  }
+
+  .main-nav {
+    display: none;
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    background-color: var(--color-blue-dark);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding: 0.75rem 1.25rem 1rem;
+  }
+
+  .main-nav.open {
+    display: block;
+  }
+
+  .nav-list {
+    flex-direction: column;
+  }
+
+  .nav-link {
+    width: 100%;
+  }
+
+  .hero-content h1 {
+    font-size: 1.75rem;
+  }
+
+  .two-column-layout,
+  .form-row,
+  .form-row-three,
+  .search-input-group {
+    grid-template-columns: 1fr;
+  }
+
+  .shared-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .summary-strip {
+    grid-template-columns: 1fr;
+  }
+}
