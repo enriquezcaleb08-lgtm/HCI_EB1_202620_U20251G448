@@ -116,6 +116,14 @@ function calcEmissionKg(distanceKm, vehicleId) {
   return Number(((distanceKm * v.gramsPerKm) / 1000).toFixed(2));
 }
 
+function calcSavedAgainstGasolineKg(distanceKm, vehicleId) {
+  const v = getEcoVehicle(vehicleId);
+  if (v.gramsPerKm >= 192) return 0;
+  const baselineGas = calcEmissionKg(distanceKm, "gasolina");
+  const actual = calcEmissionKg(distanceKm, vehicleId);
+  return Math.max(0, Number((baselineGas - actual).toFixed(2)));
+}
+
 /* ==========================================================================
    1. NAVEGACIÓN COMPARTIDA (MENÚ MÓVIL)
    ========================================================================== */
@@ -286,13 +294,15 @@ function initStudentEcoPortal() {
     `;
   }
 
-  originPreset.addEventListener("change", () => {
-    if (!originPreset.value) return;
-    const [place, dist] = originPreset.value.split("|");
-    tripOriginInput.value = place;
-    tripDistanceInput.value = dist;
-    updateLivePreview();
-  });
+  if (originPreset) {
+    originPreset.addEventListener("change", () => {
+      if (!originPreset.value) return;
+      const [place, dist] = originPreset.value.split("|");
+      tripOriginInput.value = place;
+      tripDistanceInput.value = dist;
+      updateLivePreview();
+    });
+  }
 
   tripDistanceInput.addEventListener("input", updateLivePreview);
   tripVehicleSelect.addEventListener("change", updateLivePreview);
@@ -304,12 +314,25 @@ function initStudentEcoPortal() {
     const distance = parseFloat(tripDistanceInput.value);
     const vehicleId = tripVehicleSelect.value;
 
-    if (!origin || isNaN(distance) || distance <= 0 || !vehicleId) return;
+    if (!origin || isNaN(distance) || distance <= 0 || distance > 500 || !vehicleId) {
+      showToast("Por favor ingresa un origen válido y una distancia mayor a 0 km.");
+      return;
+    }
 
-    const vehicle = getEcoVehicle(vehicleId);
+    // Prevención de viajes duplicados idénticos
+    const isDuplicate = studentTrips.some(
+      (t) =>
+        t.origin.toLowerCase() === origin.toLowerCase() &&
+        t.distance === distance &&
+        t.vehicleId === vehicleId
+    );
+    if (isDuplicate) {
+      showToast("Este trayecto con el mismo vehículo y distancia ya está registrado.");
+      return;
+    }
+
     const co2Kg = calcEmissionKg(distance, vehicleId);
-    const baselineGasoline = calcEmissionKg(distance, "gasolina");
-    const initialSaved = vehicle.gramsPerKm < 192 ? Number((baselineGasoline - co2Kg).toFixed(2)) : 0;
+    const initialSaved = calcSavedAgainstGasolineKg(distance, vehicleId);
 
     const newTrip = {
       id: `TR-${Date.now()}`,
@@ -445,7 +468,7 @@ function initStudentEcoPortal() {
 
     trip.vehicleId = newVehicleId;
     trip.co2Kg = newCo2;
-    trip.savedKg = Number((trip.savedKg + diff).toFixed(2));
+    trip.savedKg = calcSavedAgainstGasolineKg(trip.distance, newVehicleId);
     trip.aiAdapted = true;
 
     renderHistoryAndSummary();
@@ -603,6 +626,11 @@ function initStudentEcoPortal() {
     const btn = e.target.closest(".book-bus-btn");
     if (!btn) return;
 
+    const alreadyBooked = activeBookings.some(
+      (b) => b.sourceType === "bus" && b.sourceId === btn.dataset.id
+    );
+    if (alreadyBooked) return;
+
     const bus = campusBuses.find((b) => b.id === btn.dataset.id);
     if (bus && bus.seats > 0) {
       bus.seats -= 1;
@@ -623,6 +651,11 @@ function initStudentEcoPortal() {
   carpoolList.addEventListener("click", (e) => {
     const btn = e.target.closest(".join-carpool-btn");
     if (!btn) return;
+
+    const alreadyJoined = activeBookings.some(
+      (b) => b.sourceType === "carpool" && b.sourceId === btn.dataset.id
+    );
+    if (alreadyJoined) return;
 
     const car = carpoolOffers.find((c) => c.id === btn.dataset.id);
     if (car && car.seats > 0) {
@@ -757,17 +790,22 @@ function initStudentEcoPortal() {
     const vehicleId = document.getElementById("editTripVehicle").value;
 
     const trip = studentTrips.find((t) => t.id === id);
-    if (!trip || !origin || isNaN(distance) || distance <= 0) return;
+    if (!trip || !origin || isNaN(distance) || distance <= 0 || distance > 500) {
+      showToast("Verifica que el origen y la distancia sean válidos.");
+      return;
+    }
 
     const newCo2 = calcEmissionKg(distance, vehicleId);
-    const baselineGas = calcEmissionKg(distance, "gasolina");
-    const vehicle = getEcoVehicle(vehicleId);
 
     trip.origin = origin;
     trip.distance = distance;
     trip.vehicleId = vehicleId;
     trip.co2Kg = newCo2;
-    trip.savedKg = vehicle.gramsPerKm < 192 ? Number((baselineGas - newCo2).toFixed(2)) : 0;
+    trip.savedKg = calcSavedAgainstGasolineKg(distance, vehicleId);
+
+    if (pendingAiSuggestion && pendingAiSuggestion.tripId === trip.id) {
+      generateAiRecommendation(trip);
+    }
 
     editTripForm.hidden = true;
     renderHistoryAndSummary();
@@ -937,12 +975,26 @@ function initFacultyEcoPortal() {
     const dailyDistance = parseFloat(distanceInput.value);
     const daysPerWeek = parseInt(daysPerWeekSelect.value, 10);
 
-    if (!vehicleAlias || !vehicleId || !origin || isNaN(dailyDistance) || dailyDistance <= 0) return;
+    if (!vehicleAlias || !vehicleId || !origin || isNaN(dailyDistance) || dailyDistance <= 0 || dailyDistance > 300) {
+      showToast("Completa todos los campos obligatorios con una distancia válida.");
+      return;
+    }
+
+    // Prevención de rutas docentes duplicadas
+    const isDuplicate = facultyRoutes.some(
+      (r) =>
+        r.origin.toLowerCase() === origin.toLowerCase() &&
+        r.vehicleId === vehicleId &&
+        r.schedule === schedule
+    );
+    if (isDuplicate) {
+      showToast("Ya tienes registrada una ruta idéntica con el mismo vehículo y horario.");
+      return;
+    }
 
     const weeklyKm = dailyDistance * daysPerWeek;
-    const baselineGas = calcEmissionKg(weeklyKm, "gasolina");
     const actualCo2 = calcEmissionKg(weeklyKm, vehicleId);
-    const saved = getEcoVehicle(vehicleId).gramsPerKm < 192 ? Math.max(0, Number((baselineGas - actualCo2).toFixed(2))) : 0;
+    const saved = calcSavedAgainstGasolineKg(weeklyKm, vehicleId);
 
     const newRoute = {
       id: `FR-${Date.now()}`,
@@ -1068,7 +1120,7 @@ function initFacultyEcoPortal() {
     const newCo2 = getWeeklyCo2(route);
     const savedDiff = Math.max(0, Number((oldCo2 - newCo2).toFixed(2)));
 
-    route.weeklySavedKg = Number((route.weeklySavedKg + savedDiff).toFixed(2));
+    route.weeklySavedKg = calcSavedAgainstGasolineKg(getWeeklyKm(route), newVehicleId);
     route.aiOptimized = true;
     activeAiPlan = null;
 
@@ -1225,7 +1277,10 @@ function initFacultyEcoPortal() {
     const vehicleId = document.getElementById("editFacultyVehicle").value;
     const schedule = document.getElementById("editFacultySchedule").value;
 
-    if (!origin || isNaN(dailyDistance) || dailyDistance <= 0) return;
+    if (!origin || isNaN(dailyDistance) || dailyDistance <= 0 || dailyDistance > 300) {
+      showToast("Ingresa un origen y una distancia válidos para actualizar la ruta.");
+      return;
+    }
 
     route.origin = origin;
     route.dailyDistance = dailyDistance;
@@ -1233,6 +1288,7 @@ function initFacultyEcoPortal() {
     route.vehicleId = vehicleId;
     route.vehicleAlias = getEcoVehicle(vehicleId).name;
     route.schedule = schedule;
+    route.weeklySavedKg = calcSavedAgainstGasolineKg(dailyDistance * daysPerWeek, vehicleId);
 
     editForm.hidden = true;
     renderFacultyHistory();
@@ -1311,6 +1367,8 @@ function initFacultyEcoPortal() {
       const idx = incomingRequests.findIndex((r) => r.id === approveBtn.dataset.id);
       if (idx !== -1) {
         const approved = incomingRequests.splice(idx, 1)[0];
+        const parsedSavings = parseFloat(approved.co2Reduction) || 3.5;
+
         activeFacultyCarpools.unshift({
           id: `FC-${Date.now()}`,
           partner: approved.colleague,
@@ -1320,7 +1378,7 @@ function initFacultyEcoPortal() {
         });
 
         if (facultyRoutes.length > 0) {
-          facultyRoutes[0].weeklySavedKg = Number((facultyRoutes[0].weeklySavedKg + 3.5).toFixed(2));
+          facultyRoutes[0].weeklySavedKg = Number((facultyRoutes[0].weeklySavedKg + parsedSavings).toFixed(2));
           renderFacultyHistory();
         }
 
@@ -1414,7 +1472,6 @@ function initAccessibleEcoPortal() {
     }
   ];
 
-  // Consultas habladas simuladas y respuestas de IA
   const voiceScenarios = [
     {
       spokenText: "Quiero ir a la Biblioteca Central sin subir escaleras y contaminando poco",
@@ -1441,10 +1498,8 @@ function initAccessibleEcoPortal() {
   let voiceScenarioIndex = 0;
   let currentVoiceRecommendation = null;
 
-  // Lista de traslados solicitados por el usuario
   const requestedTrips = [];
 
-  // Control de tamaño de letra y alto contraste
   let fontScale = 112;
   const minScale = 100;
   const maxScale = 148;
@@ -1500,9 +1555,6 @@ function initAccessibleEcoPortal() {
     );
   });
 
-  /* ------------------------------------------------------------------------
-     Catálogo de Vehículos y Opciones de Traslado Accesible
-     ------------------------------------------------------------------------ */
   function renderAccessibleCatalog() {
     const query = searchInput.value.trim().toLowerCase();
 
@@ -1581,9 +1633,6 @@ function initAccessibleEcoPortal() {
       .join("");
   }
 
-  /* ------------------------------------------------------------------------
-     Mis Traslados Solicitados (Consulta y Cancelación por error)
-     ------------------------------------------------------------------------ */
   function renderAccessibleRequests() {
     if (requestedTrips.length === 0) {
       requestsList.innerHTML = `
@@ -1626,9 +1675,6 @@ function initAccessibleEcoPortal() {
       .join("");
   }
 
-  /* ------------------------------------------------------------------------
-     Asistente y Búsqueda por Voz Simulada por IA (Aceptar, Modificar, Rechazar)
-     ------------------------------------------------------------------------ */
   voiceQueryBtn.addEventListener("click", () => {
     voiceFeedbackBox.hidden = false;
     voiceFeedbackBox.textContent = "🎙️ Escuchando su consulta... Por favor espere un momento.";
@@ -1727,7 +1773,6 @@ function initAccessibleEcoPortal() {
     showToast(`¡Listo! Se registró su solicitud para "${item.name}". Puede verla abajo en Sus Traslados Solicitados.`);
   }
 
-  // Eventos de búsqueda, solicitud desde catálogo y cancelación
   searchInput.addEventListener("input", () => {
     voiceFeedbackBox.hidden = true;
     renderAccessibleCatalog();
